@@ -258,6 +258,8 @@
   .srow li:before{content:"";position:absolute;left:0;top:.75em;width:5px;height:1px;background:var(--tx3)}
   .spk2{scroll-margin-top:100px}
   /* 단계 */
+  .rt{margin:0 0 14px;font-size:17px;font-weight:600;color:var(--tx2)}.rt b{color:var(--lav)}
+  .steps+.rt{margin-top:44px}
   .steps{list-style:none;counter-reset:s;border-top:1px solid var(--line2)}
   .steps li{counter-increment:s;display:grid;grid-template-columns:80px 1fr;gap:10px;padding:24px 0;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
   .steps li:before{content:counter(s,decimal-leading-zero);font-size:19px;font-weight:800;color:var(--lav)}
@@ -506,15 +508,20 @@
   <div class="wrap">
     <div class="hd"><small>ROUTE</small><h2>행사장<br>찾아오기</h2></div>
     <div>
+      <p class="rt">A. 마곡나루역 쪽 <b>1번 출입구</b>로 오시는 경우</p>
       <ol class="steps">
-        <li><div>1번 출입구로 입장<small>마곡나루역 1·2번 출구 쪽</small></div></li>
-        <li><div>바로 앞 에스컬레이터 탑승<small>2·3층에서 내리지 말고 4층까지 올라오세요.</small></div></li>
+        <li><div>1번 출입구로 들어와 바로 앞 4층행 에스컬레이터 탑승<small>2·3층에서 내리지 말고 4층까지 올라오세요.</small></div></li>
         <li><div>4층에서 내려 오른쪽 복도 유리문으로 입장</div></li>
         <li><div>복도 안내데스크(2곳)에서 등록 후 르웨스트홀 A 입장<small>등록은 12:00부터 진행</small></div></li>
       </ol>
+      <p class="rt">B. <b>4번 출입구</b>(스타벅스 쪽)나 지하철 연결 통로(B2)로 오시는 경우</p>
+      <ol class="steps">
+        <li><div>4번 출입구 옆 4층행 에스컬레이터 탑승</div></li>
+        <li><div>4층 로비 끝까지 직진 후 복도 유리문으로 입장</div></li>
+        <li><div>복도 안내데스크(2곳)에서 등록 후 르웨스트홀 A 입장</div></li>
+      </ol>
       <dl class="dl" style="margin-top:40px">
-        <div><dt>4번 출입구<br>지하철 연결</dt><dd>4번 출입구(스타벅스 쪽)나 지하철 연결 에스컬레이터(B2↔1층)로 오신 경우<span>4번 출입구 옆 4층행 에스컬레이터를 이용해 4층 로비 끝까지 직진해 주세요.</span></dd></div>
-        <div><dt>엘리베이터</dt><dd>1번 출입구 쪽 엘리베이터로 4층 직행<span>지하주차장 126번 기둥 앞</span></dd></div>
+        <div><dt>엘리베이터</dt><dd>1번 출입구 쪽·4번 출입구 쪽 엘리베이터 모두 4층 직행<span>1번 출입구 쪽 엘리베이터는 지하주차장 126번 기둥 앞</span></dd></div>
         <div><dt>유의</dt><dd>1층 전시장은 다른 행사가 진행 중이라 진입할 수 없습니다.</dd></div>
       </dl>
     </div>
