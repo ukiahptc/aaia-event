@@ -29,6 +29,7 @@
   .spks{margin-top:14px}
   .tg.sp{margin-top:14px;justify-content:flex-end}
   .spks button.shut small{color:var(--red)}
+  .spks.talk{grid-template-columns:1fr 2fr 2fr 2fr}
   /* 무대 상태 */
   .stagebox{margin-top:22px;padding:18px 22px;border-radius:14px;border:1px solid var(--line2);display:flex;align-items:center;gap:18px}
   .stagebox .l{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--lav);white-space:nowrap}
@@ -183,7 +184,8 @@
     $("spks").style.setProperty("--n", list.length); $("spks").style.setProperty("--c", list.length > 4 ? 3 : 2);
     const closed = (state[cur] && state[cur].closed) || [];
     $("spks").innerHTML = list.map(s => { const sh = s.id && closed.includes(s.id);
-      return `<button data-id="${s.id}" class="${s.id === who ? "on" : ""} ${sh ? "shut" : ""}"><b>${Q.esc(s.name)}</b><small>${sh ? "접수 마감" : Q.esc(s.org)}</small><em>${n(s.id)}</em></button>`; }).join("");
+      return `<button data-id="${s.id}" class="${s.id === who ? "on" : ""} ${sh ? "shut" : ""}">${s.id ? Q.card(s, sh ? " · 접수 마감" : "") : `<b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}</small>`}<em>${n(s.id)}</em></button>`; }).join("");
+    $("spks").classList.toggle("talk", sess().speakers.some(x => x.title));
     $("spg").hidden = !who;
     if (who) { const o = !closed.includes(who); $("spn").textContent = spk(who).name; $("spopen").classList.toggle("on", o); $("spl").textContent = o ? "열림" : "마감"; }
 

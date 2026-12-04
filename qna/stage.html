@@ -23,7 +23,9 @@
   .logo{height:22px;align-self:flex-start}
   .eyebrow{margin-top:72px;font-size:22px;font-weight:700;letter-spacing:.16em;color:var(--lav)}
   .sess{margin-top:14px;font-size:44px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
-  .who{margin-top:56px;display:flex;align-items:center;gap:28px}
+  .who{margin-top:56px;display:flex;flex-wrap:wrap;align-items:center;gap:28px}
+  .who .tt i{display:block;font-style:normal;font-size:22px;font-weight:700;color:var(--lav);margin-bottom:6px}
+  .who .tt{flex-basis:100%;font-size:28px;line-height:1.4;font-weight:700;letter-spacing:-.02em;color:#fff;margin-top:4px}
   .who img{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:center 22%;border:2px solid var(--lav)}
   .who b{display:block;font-size:56px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
   .who small{display:block;margin-top:8px;font-size:26px;font-weight:600;color:var(--tx2)}
@@ -96,7 +98,7 @@
     const s = Q.SESSIONS.find(x => x.id === cur), p = s.speakers.find(x => x.id === who);
     $("sess").textContent = s.title;
     $("who").innerHTML = p
-      ? (PHOTO[p.id] ? `<img src="../assets/speakers/${p.id}.jpg" alt="">` : "") + `<div><b>${Q.esc(p.name)}</b><small>${Q.esc(p.org)}</small></div>`
+      ? (PHOTO[p.id] ? `<img src="../assets/speakers/${p.id}.jpg" alt="">` : "") + `<div><b>${Q.esc(p.name)}</b><small>${Q.esc(p.org)}</small></div>` + (p.title ? `<p class="tt">${p.time ? `<i>${Q.esc(p.time)}</i>` : ""}${Q.esc(p.title)}</p>` : "")
       : `<div><b>전체 질문</b><small>${s.speakers.map(x => Q.esc(x.name)).join(" · ")}</small></div>`;
 
     const spot = state[cur] && state[cur].stage && rows.find(r => r.id === state[cur].stage);

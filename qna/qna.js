@@ -6,9 +6,9 @@
   // 세션·연사 (진행 순서)
   const SESSIONS = [
     { id: "talks", title: "특별강연", time: "13:40 ~ 14:40",
-      speakers: [{ id: "park", name: "박채근", org: "피클" }, { id: "lee-sh", name: "이상현", org: "오픈AI" }, { id: "lee-mt", name: "이문태", org: "LG AI연구원" }] },
+      speakers: [{ id: "park", time: "13:40 ~ 14:00", name: "박채근", org: "피클", title: "한국형 에이전틱 AI의 골든타임" }, { id: "lee-sh", time: "14:00 ~ 14:20", name: "이상현", org: "오픈AI", title: "에이전틱 AI, 세계는 지금" }, { id: "lee-mt", time: "14:20 ~ 14:40", name: "이문태", org: "LG AI연구원", title: "스스로 개선하는 AI 에이전트 기술 혁신" }] },
     { id: "results", title: "2026년 에이전틱 AI 사업 성과", short: "사업 성과", time: "15:00 ~ 16:00",
-      speakers: [{ id: "yoo", name: "유시훈", org: "카카오" }, { id: "lee-ch", name: "이창훈", org: "솔트웨어" }, { id: "choi", name: "최민호", org: "심심이" }] },
+      speakers: [{ id: "yoo", time: "15:00 ~ 15:20", name: "유시훈", org: "카카오", title: "AI 에이전트 마켓플레이스로 생태계를 잇다" }, { id: "lee-ch", time: "15:20 ~ 15:40", name: "이창훈", org: "솔트웨어", title: "반도체 소부장 제조 공정 특화 멀티 에이전트" }, { id: "choi", time: "15:40 ~ 16:00", name: "최민호", org: "심심이", title: "개인정서 생활 지원을 위한 일상동행 에이전트" }] },
     { id: "preview", title: "2027년 에이전틱 AI Preview", short: "2027 Preview", time: "16:00 ~ 16:50",
       speakers: [{ id: "nia", name: "NIA", org: "한국지능정보사회진흥원" }, { id: "nipa", name: "NIPA", org: "정보통신산업진흥원" }, { id: "iitp", name: "IITP", org: "정보통신기획평가원" }, { id: "tta", name: "TTA", org: "한국정보통신기술협회" }] }
   ];
@@ -120,6 +120,10 @@
     }
   };
 
+  // 연사 카드 안쪽(강연 제목이 있으면 제목 + 이름 / 소속)
+  api.card = (s, extra) => s.title
+    ? `<i class="tm">${api.esc(s.time || "")}</i><b class="tt">${api.esc(s.title)}</b><small>${api.esc(s.name)} / ${api.esc(s.org)}${extra || ""}</small>`
+    : `<b>${api.esc(s.name)}</b><small>${api.esc(s.org)}${extra || ""}</small>`;
   // 유틸
   api.esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   api.ago = t => {
