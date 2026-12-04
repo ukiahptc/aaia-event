@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>실시간 질의 · Agentic AI Connect 2026</title>
+<meta name="description" content="Agentic AI Connect 2026 연사에게 질문을 남겨 주세요.">
+<meta property="og:title" content="실시간 질의 · Agentic AI Connect 2026">
+<meta property="og:description" content="연사에게 질문을 남겨 주세요.">
+<meta property="og:image" content="https://event.aaia.kr/assets/og.jpg">
+<meta name="theme-color" content="#0A0C22">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="qna.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/logo-alliance.png" alt="Agentic AI Alliance"></a>
+  <a class="back" href="../">행사 안내 →</a>
+</div></header>
+
+<div class="qhero"><div class="wrap">
+  <small>LIVE Q&amp;A</small>
+  <h1>실시간 질의</h1>
+  <p>연사를 선택해 궁금한 점을 남겨 주세요. 연사별로 들어온 질문을 함께 볼 수 있습니다.</p>
+</div></div>
+
+<main class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="spk">
+    <p class="t">연사를 누르면 그 연사에게 들어온 질문을 볼 수 있습니다.</p>
+    <div class="spks" id="spks"></div>
+  </section>
+
+  <div class="closed" id="closed" hidden>이 세션은 질문 접수가 마감되었습니다.</div>
+
+  <div class="lhd">
+    <h2 id="lt">전체 질문<span id="cnt">0</span></h2>
+    <button class="all" id="all" hidden>전체 보기</button>
+  </div>
+  <ul class="list" id="list"></ul>
+</main>
+<div class="fab"><div class="wrap"><button class="btn" id="open">질문 등록하기</button></div></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="mh"><h3 id="mt">질문 등록하기</h3><button class="x" id="close" aria-label="닫기">✕</button></div>
+    <p class="ml">누구에게 묻나요?</p>
+    <div class="chips" id="chips"></div>
+    <textarea id="q" maxlength="300" placeholder="질문을 입력해 주세요"></textarea>
+    <div class="cnt2"><span id="len">0</span> / 300</div>
+    <input id="nm" maxlength="20" placeholder="이름 또는 소속 (비우면 익명)" autocomplete="off">
+    <p class="msg" id="msg"></p>
+    <button class="btn wide" id="send">등록</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="mock" id="mock" hidden>미리보기 모드 · 이 기기에만 저장됩니다</div>
+
+<script src="config.js"></script>
+<script src="qna.js"></script>
+<script>
+(() => {
+  const Q = QNA, $ = id => document.getElementById(id);
+  if (!Q.LIVE) $("mock").hidden = false;
+
+  // 시작 세션: ?s= 지정 > 행사 당일 시각 > 첫 세션
+  const sp = new URLSearchParams(location.search);
+  function bySlot() {
+    const d = new Date(), hm = d.getHours() * 100 + d.getMinutes();
+    if (hm >= 1600) return "preview";
+    if (hm >= 1450) return "results";
+    return "talks";
+  }
+  let cur = Q.SESSIONS.some(s => s.id === sp.get("s")) ? sp.get("s") : bySlot();
+  let who = sp.get("p") || "", state = {}, rows = [];
+  const mine = new Set(JSON.parse(sessionStorage.getItem("qna_mine") || "[]"));
+  const sess = () => Q.SESSIONS.find(x => x.id === cur);
+  const spk = id => sess().speakers.find(x => x.id === id);
+  if (who && !spk(who)) who = "";
+  const url = () => history.replaceState(null, "", "?s=" + cur + (who ? "&p=" + who : ""));
+
+  $("tabs").innerHTML = Q.SESSIONS.map(s => `<button data-id="${s.id}">${s.short || s.title}<small>${s.time}</small></button>`).join("");
+  $("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.id; who = ""; rows = []; url(); paint(); load(); };
+  $("spks").onclick = e => { const b = e.target.closest("button"); if (!b) return; who = who === b.dataset.id ? "" : b.dataset.id; url(); paint(); };
+
+  // 팝업
+  let pick = "";
+  function chips() {
+    $("chips").innerHTML = sess().speakers.map(s => `<button data-id="${s.id}" class="${s.id === pick ? "on" : ""}">${Q.esc(s.name)}<small>${Q.esc(s.org)}</small></button>`).join("");
+  }
+  $("chips").onclick = e => { const b = e.target.closest("button"); if (!b) return; pick = b.dataset.id; chips(); msg(""); };
+  function openM() { pick = who; chips(); msg(""); $("modal").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => (pick ? $("q") : null)?.focus(), 50); }
+  function closeM() { $("modal").hidden = true; document.body.style.overflow = ""; }
+  $("open").onclick = openM; $("close").onclick = closeM;
+  $("modal").onclick = e => { if (e.target === $("modal")) closeM(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").hidden) closeM(); });
+  $("q").oninput = () => $("len").textContent = $("q").value.length;
+  const toast = t => { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); };
+  $("all").onclick = () => { who = ""; url(); paint(); };
+
+  function paint() {
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === cur));
+    const n = id => rows.filter(r => r.speaker === id).length;
+    $("spks").innerHTML = sess().speakers.map(s =>
+      `<button data-id="${s.id}" class="${s.id === who ? "on" : ""}"><b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}</small><em>${n(s.id)}</em></button>`).join("");
+    const n_ = sess().speakers.length; $("spks").style.setProperty("--n", n_); $("spks").style.setProperty("--c", n_ === 4 ? 2 : n_);
+    const open = !state[cur] || state[cur].open, p = spk(who);
+    $("closed").hidden = open;
+    $("open").disabled = !open;
+    $("open").textContent = !open ? "질문 접수 마감" : p ? p.name + (/^[A-Z]+$/.test(p.name) ? "에 질문하기" : " 님께 질문하기") : "질문 등록하기";
+    if (!open && !$("modal").hidden) closeM();
+    $("all").hidden = !p;
+    render();
+  }
+
+  function render() {
+    const p = spk(who), list = rows.filter(r => !p || r.speaker === who);
+    $("lt").innerHTML = (p ? Q.esc(p.name) + "에게 들어온 질문" : "전체 질문") + `<span>${list.length}</span>`;
+    if (!list.length) { $("list").innerHTML = `<li class="empty">아직 질문이 없습니다.${p ? " 첫 질문을 남겨 주세요." : ""}</li>`; return; }
+    $("list").innerHTML = list.map(r => {
+      const s = spk(r.speaker);
+      return `<li class="${r.status === "answered" ? "answered" : ""} ${mine.has(r.id) ? "mine" : ""}">
+        <p class="b">${Q.esc(r.body)}</p>
+        <p class="m">${r.status === "answered" ? '<span class="tag">답변 완료</span>' : ""}${!p && s ? `<span class="to">To. ${Q.esc(s.name)}</span>` : ""}<b>${Q.esc(r.author || "익명")}</b><i>·</i><s>${Q.ago(r.created_at)}</s></p></li>`;
+    }).join("");
+  }
+
+  let busy = false;
+  async function load() {
+    if (busy) return; busy = true;
+    try {
+      const [st, list] = await Promise.all([Q.sessionState(), Q.list(cur)]);
+      state = st; rows = list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); paint();
+    } finally { busy = false; }
+  }
+
+  const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "err"); };
+  $("send").onclick = async () => {
+    const btn = $("send"); btn.disabled = true; msg("");
+    try {
+      const q = await Q.submit(cur, $("q").value, $("nm").value, pick);
+      if (q && q.id) { mine.add(q.id); sessionStorage.setItem("qna_mine", JSON.stringify([...mine])); }
+      $("q").value = ""; $("len").textContent = 0;
+      who = pick; url(); closeM(); toast("질문이 등록되었습니다");
+      await load();
+    } catch (err) { msg(err.message || "등록에 실패했습니다. 잠시 후 다시 시도해 주세요."); }
+    finally { btn.disabled = false; }
+  };
+
+  paint();
+  Q.poll(load, 6000);
+})();
+</script>
+</body>
+</html>
