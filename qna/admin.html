@@ -27,7 +27,8 @@
   .sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
   .sw.on{background:var(--lav)} .sw.on:after{left:23px;background:var(--bg)}
   .spks{margin-top:14px}
-  .spks button.allb b{font-size:18px}
+  .tg.sp{margin-top:14px;justify-content:flex-end}
+  .spks button.shut small{color:var(--red)}
   /* 무대 상태 */
   .stagebox{margin-top:22px;padding:18px 22px;border-radius:14px;border:1px solid var(--line2);display:flex;align-items:center;gap:18px}
   .stagebox .l{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--lav);white-space:nowrap}
@@ -76,9 +77,10 @@
 <main class="wrap" id="app" hidden>
   <div class="bar">
     <nav class="tabs" id="tabs"></nav>
-    <div class="tg">질문 접수<button class="sw" id="open" aria-label="질문 접수 열기/닫기"></button><span id="ol"></span></div>
+    <div class="tg">세션 전체 접수<button class="sw" id="open" aria-label="질문 접수 열기/닫기"></button><span id="ol"></span></div>
   </div>
   <div class="spks" id="spks"></div>
+  <div class="tg sp" id="spg" hidden><span id="spn"></span> 질문 접수<button class="sw" id="spopen" aria-label="연사 질문 접수 열기/닫기"></button><span id="spl"></span></div>
 
   <div class="stagebox" id="sb"></div>
 
@@ -141,6 +143,12 @@
     try { await Q.adminOpen(pw, cur, !now); toast(now ? "질문 접수를 마감했습니다" : "질문 접수를 열었습니다"); await load(); } catch (x) { fail(x); }
   };
 
+  $("spopen").onclick = async () => {
+    if (!who) return;
+    const now = !((state[cur] && state[cur].closed) || []).includes(who), p = spk(who);
+    try { await Q.adminSpeakerOpen(pw, cur, who, !now); toast(p.name + (now ? " 질문 접수를 마감했습니다" : " 질문 접수를 열었습니다")); await load(); } catch (x) { fail(x); }
+  };
+
   $("list").onclick = async e => {
     const b = e.target.closest("button[data-a]"); if (!b) return;
     const id = b.closest("li").dataset.id, a = b.dataset.a;
@@ -173,7 +181,11 @@
     const n = id => rows.filter(r => r.status === "visible" && (!id || r.speaker === id)).length;
     const list = [{ id: "", name: "전체", org: "모든 연사" }, ...sess().speakers];
     $("spks").style.setProperty("--n", list.length); $("spks").style.setProperty("--c", list.length > 4 ? 3 : 2);
-    $("spks").innerHTML = list.map(s => `<button data-id="${s.id}" class="${s.id === who ? "on" : ""}"><b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}</small><em>${n(s.id)}</em></button>`).join("");
+    const closed = (state[cur] && state[cur].closed) || [];
+    $("spks").innerHTML = list.map(s => { const sh = s.id && closed.includes(s.id);
+      return `<button data-id="${s.id}" class="${s.id === who ? "on" : ""} ${sh ? "shut" : ""}"><b>${Q.esc(s.name)}</b><small>${sh ? "접수 마감" : Q.esc(s.org)}</small><em>${n(s.id)}</em></button>`; }).join("");
+    $("spg").hidden = !who;
+    if (who) { const o = !closed.includes(who); $("spn").textContent = spk(who).name; $("spopen").classList.toggle("on", o); $("spl").textContent = o ? "열림" : "마감"; }
 
     // 무대 상태
     const onStage = state.current === cur, sid = onStage ? spotId() : null, spot = sid && rows.find(r => r.id === sid);

@@ -80,6 +80,7 @@
   const sess = () => Q.SESSIONS.find(x => x.id === cur);
   const spk = id => sess().speakers.find(x => x.id === id);
   if (who && !spk(who)) who = "";
+  const shut = id => !!(state[cur] && (state[cur].closed || []).includes(id));
   const url = () => history.replaceState(null, "", "?s=" + cur + (who ? "&p=" + who : ""));
 
   $("tabs").innerHTML = Q.SESSIONS.map(s => `<button data-id="${s.id}">${s.short || s.title}<small>${s.time}</small></button>`).join("");
@@ -89,10 +90,10 @@
   // 팝업
   let pick = "";
   function chips() {
-    $("chips").innerHTML = sess().speakers.map(s => `<button data-id="${s.id}" class="${s.id === pick ? "on" : ""}">${Q.esc(s.name)}<small>${Q.esc(s.org)}</small></button>`).join("");
+    $("chips").innerHTML = sess().speakers.map(s => `<button data-id="${s.id}" class="${s.id === pick ? "on" : ""}" ${shut(s.id) ? "disabled" : ""}>${Q.esc(s.name)}<small>${shut(s.id) ? "마감" : Q.esc(s.org)}</small></button>`).join("");
   }
   $("chips").onclick = e => { const b = e.target.closest("button"); if (!b) return; pick = b.dataset.id; chips(); msg(""); };
-  function openM() { pick = who; chips(); msg(""); $("modal").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => (pick ? $("q") : null)?.focus(), 50); }
+  function openM() { pick = shut(who) ? "" : who; chips(); msg(""); $("modal").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => (pick ? $("q") : null)?.focus(), 50); }
   function closeM() { $("modal").hidden = true; document.body.style.overflow = ""; }
   $("open").onclick = openM; $("close").onclick = closeM;
   $("modal").onclick = e => { if (e.target === $("modal")) closeM(); };
@@ -105,12 +106,13 @@
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === cur));
     const n = id => rows.filter(r => r.speaker === id).length;
     $("spks").innerHTML = sess().speakers.map(s =>
-      `<button data-id="${s.id}" class="${s.id === who ? "on" : ""}"><b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}</small><em>${n(s.id)}</em></button>`).join("");
+      `<button data-id="${s.id}" class="${s.id === who ? "on" : ""} ${shut(s.id) ? "shut" : ""}"><b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}${shut(s.id) ? " · 접수 마감" : ""}</small><em>${n(s.id)}</em></button>`).join("");
     const n_ = sess().speakers.length; $("spks").style.setProperty("--n", n_); $("spks").style.setProperty("--c", n_ === 4 ? 2 : n_);
     const open = !state[cur] || state[cur].open, p = spk(who);
     $("closed").hidden = open;
-    $("open").disabled = !open;
-    $("open").textContent = !open ? "질문 접수 마감" : p ? p.name + (/^[A-Z]+$/.test(p.name) ? "에 질문하기" : " 님께 질문하기") : "질문 등록하기";
+    const pShut = p && shut(p.id);
+    $("open").disabled = !open || pShut;
+    $("open").textContent = !open ? "질문 접수 마감" : pShut ? p.name + " 질문 접수 마감" : p ? p.name + (/^[A-Z]+$/.test(p.name) ? "에 질문하기" : " 님께 질문하기") : "질문 등록하기";
     if (!open && !$("modal").hidden) closeM();
     $("all").hidden = !p;
     render();
