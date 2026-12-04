@@ -28,7 +28,7 @@
     /* AI 페스타식 세로 그리드 선 */
 }
   /* 콘텐츠 폭에 맞춘 세로 그리드 선(4칸) */
-  .grid{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .grid{display:none;position:fixed;inset:0;z-index:0;pointer-events:none}
   .grid i{display:block;max-width:var(--w);height:100%;margin:0 auto;padding:0 40px}
   .grid i:before{content:"";display:block;height:100%;
     border-left:1px solid var(--line);border-right:1px solid var(--line);
@@ -298,7 +298,6 @@
 </style>
 </head>
 <body>
-<div class="grid" aria-hidden="true"><i></i></div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#home"><img src="assets/logo-alliance.png" alt="Agentic AI Alliance"></a>
