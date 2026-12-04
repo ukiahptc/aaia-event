@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사회자 화면 · 실시간 질의</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="qna.css">
+<style>
+  :root{--w:1180px}
+  .top .tag{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--lav)}
+  .top .back{display:flex;gap:18px}
+  /* 로그인 */
+  .login{max-width:380px;margin:14vh auto 0;padding:0 24px}
+  .login h1{font-size:30px;font-weight:800;letter-spacing:-.03em}
+  .login p{margin-top:8px;font-size:15px;color:var(--tx2)}
+  .login input{display:block;width:100%;margin-top:26px;padding:15px 18px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line2);font-size:17px;outline:0}
+  .login input:focus{border-color:var(--lav)}
+  .login .btn{width:100%;margin-top:12px;padding:15px}
+  /* 상단 제어 */
+  .bar{display:flex;align-items:center;gap:14px;padding:22px 0 6px;flex-wrap:wrap}
+  .bar .tabs{flex:1;border:0}
+  .tg{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--tx2)}
+  .sw{position:relative;width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.14);transition:.15s}
+  .sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+  .sw.on{background:var(--lav)} .sw.on:after{left:23px;background:var(--bg)}
+  .spks{margin-top:14px}
+  .spks button.allb b{font-size:18px}
+  /* 무대 상태 */
+  .stagebox{margin-top:22px;padding:18px 22px;border-radius:14px;border:1px solid var(--line2);display:flex;align-items:center;gap:18px}
+  .stagebox .l{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--lav);white-space:nowrap}
+  .stagebox .v{flex:1;min-width:0;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stagebox.spot{border-color:var(--lav);background:rgba(185,168,255,.1)}
+  .sbtn{padding:9px 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:700;color:var(--tx2);white-space:nowrap}
+  .sbtn:hover{border-color:#fff;color:#fff}
+  .sbtn.p{background:var(--lav);border-color:var(--lav);color:var(--bg)}
+  /* 상태 필터 */
+  .fl{display:flex;gap:20px;padding:26px 0 4px;border-bottom:1px solid var(--line)}
+  .fl button{padding-bottom:12px;font-size:16px;font-weight:700;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .fl button.on{color:#fff;border-color:var(--lav)}
+  .fl button span{margin-left:5px;color:var(--lav)}
+  /* 목록 */
+  .alist{list-style:none;padding-bottom:80px}
+  .alist li{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+  .alist li.cur{background:linear-gradient(90deg,rgba(185,168,255,.12),transparent);margin:0 -16px;padding:20px 16px}
+  .alist .b{font-size:17px;line-height:1.55;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+  .alist .m{margin-top:6px;font-size:13px;color:var(--tx3)}
+  .alist .m .to{color:var(--lav);font-weight:700;margin-right:10px}
+  .alist .m b{color:var(--tx2);font-weight:600}
+  .alist .acts{display:flex;gap:8px}
+  .alist li.empty{display:block;border:0;padding:50px 0;text-align:center;color:var(--tx3)}
+  @media (max-width:760px){
+    .alist li{grid-template-columns:1fr}
+    .alist .acts{flex-wrap:wrap}
+    .stagebox{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/logo-alliance.png" alt="Agentic AI Alliance"></a>
+  <span class="tag">사회자</span>
+  <span class="back"><a href="stage.html" target="_blank" rel="noopener">무대 화면 열기 ↗</a><a href="index.html" target="_blank" rel="noopener">참석자 화면 ↗</a></span>
+</div></header>
+
+<section class="login" id="login">
+  <h1>사회자 화면</h1>
+  <p>비밀번호를 입력해 주세요.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호">
+  <p class="msg err" id="lmsg"></p>
+  <button class="btn" id="go">들어가기</button>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="bar">
+    <nav class="tabs" id="tabs"></nav>
+    <div class="tg">질문 접수<button class="sw" id="open" aria-label="질문 접수 열기/닫기"></button><span id="ol"></span></div>
+  </div>
+  <div class="spks" id="spks"></div>
+
+  <div class="stagebox" id="sb"></div>
+
+  <div class="fl" id="fl">
+    <button data-f="visible" class="on">답변 대기<span></span></button>
+    <button data-f="answered">답변 완료<span></span></button>
+    <button data-f="hidden">숨김<span></span></button>
+  </div>
+  <ul class="alist" id="list"></ul>
+</main>
+<div class="toast" id="toast" hidden></div>
+<div class="mock" id="mock" hidden>미리보기 모드 · 비밀번호 1218</div>
+
+<script src="config.js"></script>
+<script src="qna.js"></script>
+<script>
+(() => {
+  const Q = QNA, $ = id => document.getElementById(id);
+  if (!Q.LIVE) $("mock").hidden = false;
+  let pw = sessionStorage.getItem("qna_pw") || "";
+  let cur = "talks", who = "", filt = "visible", rows = [], state = {};
+  const sess = () => Q.SESSIONS.find(x => x.id === cur);
+  const spk = id => sess().speakers.find(x => x.id === id);
+  const toast = t => { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1800); };
+  const fail = e => toast(e.message || "처리하지 못했습니다");
+
+  // 로그인
+  async function enter() {
+    pw = $("pw").value || pw; $("lmsg").textContent = "";
+    try {
+      state = await Q.sessionState();
+      if (state.current) cur = state.current;
+      if (state[cur] && state[cur].speaker) who = state[cur].speaker;
+      rows = await Q.adminList(pw, cur);
+      if (!state.current) { await Q.adminStage(pw, cur, null, null); state = await Q.sessionState(); }
+      sessionStorage.setItem("qna_pw", pw);
+      $("login").hidden = true; $("app").hidden = false;
+      draw(); Q.poll(load, 3000);
+    } catch (e) { sessionStorage.removeItem("qna_pw"); $("lmsg").textContent = e.message || "들어갈 수 없습니다"; }
+  }
+  $("go").onclick = enter; $("pw").onkeydown = e => { if (e.key === "Enter") enter(); };
+  if (pw) enter();
+
+  async function load() {
+    const [st, list] = await Promise.all([Q.sessionState(), Q.adminList(pw, cur)]);
+    state = st; rows = list; draw();
+  }
+
+  // 무대 화면에 현재 세션·연사·띄운 질문을 보냄
+  async function push(qid) {
+    await Q.adminStage(pw, cur, who || null, qid === undefined ? spotId() : qid);
+  }
+  const spotId = () => (state[cur] && state[cur].stage) || null;
+
+  $("tabs").onclick = async e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.id; who = ""; rows = []; draw(); try { await push(null); await load(); } catch (x) { fail(x); } };
+  $("spks").onclick = async e => { const b = e.target.closest("button"); if (!b) return; who = b.dataset.id; draw(); try { await push(null); await load(); } catch (x) { fail(x); } };
+  $("fl").onclick = e => { const b = e.target.closest("button"); if (!b) return; filt = b.dataset.f; draw(); };
+  $("open").onclick = async () => {
+    const now = !state[cur] || state[cur].open;
+    try { await Q.adminOpen(pw, cur, !now); toast(now ? "질문 접수를 마감했습니다" : "질문 접수를 열었습니다"); await load(); } catch (x) { fail(x); }
+  };
+
+  $("list").onclick = async e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const id = b.closest("li").dataset.id, a = b.dataset.a;
+    b.disabled = true;
+    try {
+      if (a === "spot") { await push(id); toast("무대에 크게 띄웠습니다"); }
+      else {
+        if (spotId() === id) await push(null);
+        await Q.adminSet(pw, id, a);
+        toast({ answered: "답변 완료로 옮겼습니다", hidden: "숨겼습니다", visible: "답변 대기로 되돌렸습니다" }[a]);
+      }
+      await load();
+    } catch (x) { fail(x); b.disabled = false; }
+  };
+  $("sb").onclick = async e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    try {
+      if (b.dataset.a === "down") { await push(null); toast("목록 보기로 돌렸습니다"); }
+      if (b.dataset.a === "done") { const id = spotId(); await push(null); await Q.adminSet(pw, id, "answered"); toast("답변 완료로 옮겼습니다"); }
+      if (b.dataset.a === "sync") { await push(); toast("무대 화면을 이 세션으로 맞췄습니다"); }
+      await load();
+    } catch (x) { fail(x); }
+  };
+
+  function draw() {
+    $("tabs").innerHTML = Q.SESSIONS.map(s => `<button data-id="${s.id}" class="${s.id === cur ? "on" : ""}">${s.short || s.title}<small>${s.time}</small></button>`).join("");
+    const open = !state[cur] || state[cur].open;
+    $("open").classList.toggle("on", open); $("ol").textContent = open ? "열림" : "마감";
+
+    const n = id => rows.filter(r => r.status === "visible" && (!id || r.speaker === id)).length;
+    const list = [{ id: "", name: "전체", org: "모든 연사" }, ...sess().speakers];
+    $("spks").style.setProperty("--n", list.length); $("spks").style.setProperty("--c", list.length > 4 ? 3 : 2);
+    $("spks").innerHTML = list.map(s => `<button data-id="${s.id}" class="${s.id === who ? "on" : ""}"><b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}</small><em>${n(s.id)}</em></button>`).join("");
+
+    // 무대 상태
+    const onStage = state.current === cur, sid = onStage ? spotId() : null, spot = sid && rows.find(r => r.id === sid);
+    const p = spk(who);
+    $("sb").className = "stagebox" + (spot ? " spot" : "");
+    $("sb").innerHTML = !onStage
+      ? `<span class="l">무대 화면</span><span class="v">다른 세션을 보여주는 중입니다</span><button class="sbtn p" data-a="sync">이 세션으로 전환</button>`
+      : spot
+        ? `<span class="l">무대에 띄운 질문</span><span class="v">${Q.esc(spot.body)}</span><button class="sbtn p" data-a="done">답변 완료</button><button class="sbtn" data-a="down">내리기</button>`
+        : `<span class="l">무대 화면</span><span class="v">${p ? Q.esc(p.name) + "에게 온 질문 목록" : "전체 질문 목록"}을 보여주는 중</span>`;
+
+    // 목록
+    const cnt = f => rows.filter(r => r.status === f && (!who || r.speaker === who)).length;
+    document.querySelectorAll("#fl button").forEach(b => { b.classList.toggle("on", b.dataset.f === filt); b.querySelector("span").textContent = cnt(b.dataset.f); });
+    const show = rows.filter(r => r.status === filt && (!who || r.speaker === who))
+      .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    if (!show.length) { $("list").innerHTML = `<li class="empty">해당하는 질문이 없습니다.</li>`; return; }
+    $("list").innerHTML = show.map(r => {
+      const t = spk(r.speaker), isSpot = r.id === sid;
+      const acts = r.status === "visible"
+        ? `${isSpot ? "" : '<button class="sbtn p" data-a="spot">크게 띄우기</button>'}<button class="sbtn" data-a="answered">답변 완료</button><button class="sbtn" data-a="hidden">숨기기</button>`
+        : `<button class="sbtn" data-a="visible">대기로 되돌리기</button>${r.status === "answered" ? '<button class="sbtn" data-a="hidden">숨기기</button>' : ""}`;
+      return `<li data-id="${r.id}" class="${isSpot ? "cur" : ""}"><div><p class="b">${Q.esc(r.body)}</p>
+        <p class="m">${!who && t ? `<span class="to">To. ${Q.esc(t.name)}</span>` : ""}<b>${Q.esc(r.author || "익명")}</b> · ${Q.ago(r.created_at)}</p></div>
+        <div class="acts">${acts}</div></li>`;
+    }).join("");
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무대 화면 · 실시간 질의</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
+<style>
+  :root{--bg:#0A0C22;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);--tx2:rgba(255,255,255,.7);--tx3:rgba(255,255,255,.45);--lav:#B9A8FF}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#000}
+  body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;color:#fff;word-break:keep-all;-webkit-font-smoothing:antialiased;cursor:none}
+  /* 1920×1080 고정 캔버스를 화면에 맞춰 축소·확대 */
+  #st{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--bg);
+    display:grid;grid-template-columns:600px 1fr}
+  #st:before{content:"";position:absolute;inset:0;background:url(../assets/bg-cover.jpg) center/cover;opacity:.55}
+  #st:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,12,34,.35),rgba(10,12,34,.86) 38%,rgba(10,12,34,.94))}
+  #st>*{position:relative;z-index:1}
+
+  .side{display:flex;flex-direction:column;padding:84px 70px 72px 96px;border-right:1px solid var(--line)}
+  .logo{height:22px;align-self:flex-start}
+  .eyebrow{margin-top:72px;font-size:22px;font-weight:700;letter-spacing:.16em;color:var(--lav)}
+  .sess{margin-top:14px;font-size:44px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
+  .who{margin-top:56px;display:flex;align-items:center;gap:28px}
+  .who img{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:center 22%;border:2px solid var(--lav)}
+  .who b{display:block;font-size:56px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+  .who small{display:block;margin-top:8px;font-size:26px;font-weight:600;color:var(--tx2)}
+  .qr{margin-top:auto;display:flex;align-items:flex-end;gap:28px}
+  .qr .box{width:200px;height:200px;border-radius:16px;background:#fff;padding:12px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;font-size:20px}
+  .qr .box img{width:100%;height:100%;image-rendering:pixelated}
+  .qr p{font-size:24px;line-height:1.45;font-weight:600;color:var(--tx2)}
+  .qr p b{display:block;margin-top:10px;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.01em}
+
+  .main{display:flex;flex-direction:column;padding:84px 110px 72px 96px;min-width:0}
+  .mh{display:flex;align-items:baseline;gap:18px;padding-bottom:30px;border-bottom:1px solid var(--line2)}
+  .mh h2{font-size:40px;font-weight:800;letter-spacing:-.02em}
+  .mh span{font-size:40px;font-weight:800;color:var(--lav)}
+  .mh em{margin-left:auto;font-style:normal;font-size:22px;font-weight:600;color:var(--tx3)}
+  .list{list-style:none;flex:1;overflow:hidden}
+  .list li{padding:34px 0;border-bottom:1px solid var(--line);animation:in .5s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}}
+  .list .b{font-size:40px;line-height:1.42;font-weight:600;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .list .m{margin-top:12px;font-size:24px;font-weight:600;color:var(--tx3)}
+  .list .m .to{color:var(--lav);margin-right:16px}
+  .more{padding-top:24px;font-size:24px;font-weight:600;color:var(--tx3)}
+  .empty{margin:auto;text-align:center;font-size:36px;font-weight:600;color:var(--tx3);line-height:1.6}
+  .empty b{display:block;color:#fff;font-size:46px;margin-bottom:10px}
+
+  /* 사회자가 고른 질문 크게 */
+  .spot{flex:1;display:flex;flex-direction:column;justify-content:center;animation:in .5s ease-out}
+  .spot .to{font-size:30px;font-weight:700;color:var(--lav)}
+  .spot .b{margin-top:26px;font-size:76px;line-height:1.36;font-weight:800;letter-spacing:-.03em}
+  .spot .m{margin-top:40px;font-size:30px;font-weight:600;color:var(--tx2)}
+
+  #st>.mock{position:absolute;right:24px;top:20px;z-index:2;padding:6px 14px;border-radius:999px;background:#2A2350;color:var(--lav);font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="st">
+  <aside class="side">
+    <img class="logo" src="../assets/logo-alliance.png" alt="Agentic AI Alliance">
+    <p class="eyebrow">LIVE Q&amp;A</p>
+    <h1 class="sess" id="sess"></h1>
+    <div class="who" id="who"></div>
+    <div class="qr">
+      <div class="box"><img src="../assets/qr/qna.png" alt="" onerror="this.replaceWith('QR')"></div>
+      <p>QR코드를 찍어<br>질문을 남겨 주세요<b>event.aaia.kr/qna</b></p>
+    </div>
+  </aside>
+  <section class="main" id="main"></section>
+  <div class="mock" id="mock" hidden>미리보기 모드</div>
+</div>
+
+<script src="config.js"></script>
+<script src="qna.js"></script>
+<script>
+(() => {
+  const Q = QNA, $ = id => document.getElementById(id);
+  if (!Q.LIVE) $("mock").hidden = false;
+
+  // 화면 맞춤
+  const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $("st").style.transform = `translate(-50%,-50%) scale(${k})`; };
+  addEventListener("resize", fit); fit();
+
+  // 기본은 사회자 화면을 따라감. 주소(?s=&p=)나 키보드로 직접 고정할 수도 있음.
+  const sp = new URLSearchParams(location.search);
+  let fixS = sp.get("s"), fixP = sp.has("p") ? sp.get("p") : null;
+  const PHOTO = { park: 1, "lee-sh": 1, "lee-mt": 1, yoo: 1, "lee-ch": 1, choi: 1 };
+  function bySlot() { const d = new Date(), hm = d.getHours() * 100 + d.getMinutes(); return hm >= 1600 ? "preview" : hm >= 1450 ? "results" : "talks"; }
+
+  let state = {}, rows = [], cur = null, who = null, key = "";
+
+  function draw() {
+    const s = Q.SESSIONS.find(x => x.id === cur), p = s.speakers.find(x => x.id === who);
+    $("sess").textContent = s.title;
+    $("who").innerHTML = p
+      ? (PHOTO[p.id] ? `<img src="../assets/speakers/${p.id}.jpg" alt="">` : "") + `<div><b>${Q.esc(p.name)}</b><small>${Q.esc(p.org)}</small></div>`
+      : `<div><b>전체 질문</b><small>${s.speakers.map(x => Q.esc(x.name)).join(" · ")}</small></div>`;
+
+    const spot = state[cur] && state[cur].stage && rows.find(r => r.id === state[cur].stage);
+    let html;
+    if (spot) {
+      const t = s.speakers.find(x => x.id === spot.speaker);
+      html = `<div class="spot">${t ? `<p class="to">To. ${Q.esc(t.name)}</p>` : ""}<p class="b">${Q.esc(spot.body)}</p><p class="m">${Q.esc(spot.author || "익명")}</p></div>`;
+    } else {
+      // 답변 전 질문을 들어온 순서대로
+      const list = rows.filter(r => r.status === "visible" && (!p || r.speaker === who))
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const show = list.slice(0, 5);
+      html = `<div class="mh"><h2>${p ? "질문" : "들어온 질문"}</h2><span>${list.length}</span><em>들어온 순서</em></div>`;
+      html += list.length
+        ? `<ul class="list">${show.map(r => { const t = s.speakers.find(x => x.id === r.speaker);
+            return `<li data-id="${r.id}"><p class="b">${Q.esc(r.body)}</p><p class="m">${!p && t ? `<span class="to">To. ${Q.esc(t.name)}</span>` : ""}${Q.esc(r.author || "익명")}</p></li>`; }).join("")}</ul>`
+          + (list.length > 5 ? `<p class="more">외 ${list.length - 5}개 질문이 더 있습니다</p>` : "")
+        : `<div class="empty"><b>아직 질문이 없습니다</b>QR코드를 찍어 첫 질문을 남겨 주세요</div>`;
+    }
+    // 내용이 같으면 다시 그리지 않음(깜빡임 방지)
+    if (html !== key) { $("main").innerHTML = html; key = html; }
+  }
+
+  async function load() {
+    state = await Q.sessionState();
+    const next = fixS || state.current || bySlot();
+    if (next !== cur) { cur = next; rows = []; }
+    who = fixP !== null ? (fixP || null) : (state[cur] && state[cur].speaker) || null;
+    rows = await Q.list(cur);
+    draw();
+  }
+
+  // 키보드: ← → 세션, 1~4 연사, 0 전체, Esc 사회자 화면 따라가기
+  addEventListener("keydown", e => {
+    const ids = Q.SESSIONS.map(s => s.id), i = ids.indexOf(cur);
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { fixS = ids[(i + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length]; fixP = ""; }
+    else if (/^[0-4]$/.test(e.key)) { const s = Q.SESSIONS.find(x => x.id === cur); fixS = cur; fixP = e.key === "0" ? "" : (s.speakers[+e.key - 1] || {}).id || ""; }
+    else if (e.key === "Escape") { fixS = null; fixP = null; }
+    else if (e.key === "f") { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); return; }
+    else return;
+    load();
+  });
+
+  Q.poll(load, 3000);
+})();
+</script>
+</body>
+</html>
