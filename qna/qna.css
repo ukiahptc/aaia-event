@@ -47,6 +47,10 @@ button{cursor:pointer;background:none;border:0}
 .spks button b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
 .spks button small{display:block;margin-top:2px;font-size:13px;color:var(--tx3);line-height:1.35;padding-right:26px}
 .spks button em{position:absolute;right:14px;top:16px;font-style:normal;font-size:14px;font-weight:800;color:var(--tx3)}
+.spks.talk button{padding:16px 40px 15px 18px}
+.spks button i.tm{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--lav);margin-bottom:4px}
+.spks button b.tt{font-size:16px;line-height:1.4;letter-spacing:-.02em}
+.spks button b.tt+small{margin-top:6px;font-size:13px;font-weight:600;color:var(--tx2)}
 .spks button.on{border-color:var(--lav);background:rgba(185,168,255,.12)}
 .spks button.on em,.spks button.on small{color:var(--lav)}
 /* 하단 고정 버튼 */
@@ -114,6 +118,8 @@ button{cursor:pointer;background:none;border:0}
   .qhero{padding:40px 0 26px}.qhero h1{font-size:32px}.qhero p{font-size:14px}
   .tabs button{font-size:15px}
   .spks{grid-template-columns:repeat(var(--c,3),1fr);gap:8px}
+  .spks.talk{grid-template-columns:1fr}
+  .spks.talk button{padding:13px 40px 12px 14px}.spks button b.tt{font-size:15px}
   .spks button{padding:12px 12px 11px}.spks button b{font-size:16px}.spks button small{font-size:12px;padding-right:0}.spks button em{right:11px;top:13px;font-size:13px}
   .modal{align-items:flex-end;padding:0}
   .sheet{max-width:none;border-radius:20px 20px 0 0;border-bottom:0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh}

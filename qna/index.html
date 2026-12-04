@@ -106,7 +106,8 @@
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === cur));
     const n = id => rows.filter(r => r.speaker === id).length;
     $("spks").innerHTML = sess().speakers.map(s =>
-      `<button data-id="${s.id}" class="${s.id === who ? "on" : ""} ${shut(s.id) ? "shut" : ""}"><b>${Q.esc(s.name)}</b><small>${Q.esc(s.org)}${shut(s.id) ? " · 접수 마감" : ""}</small><em>${n(s.id)}</em></button>`).join("");
+      `<button data-id="${s.id}" class="${s.id === who ? "on" : ""} ${shut(s.id) ? "shut" : ""}">${Q.card(s, shut(s.id) ? " · 접수 마감" : "")}<em>${n(s.id)}</em></button>`).join("");
+    $("spks").classList.toggle("talk", sess().speakers.some(x => x.title));
     const n_ = sess().speakers.length; $("spks").style.setProperty("--n", n_); $("spks").style.setProperty("--c", n_ === 4 ? 2 : n_);
     const open = !state[cur] || state[cur].open, p = spk(who);
     $("closed").hidden = open;
