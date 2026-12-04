@@ -50,7 +50,7 @@
     try { const d = JSON.parse(localStorage.getItem(MK)); if (d) return d; } catch (e) {}
     const now = Date.now(), m = 60000;
     const d = {
-      open: { talks: true, results: true, preview: true }, stage: {}, stageSp: {},
+      open: { talks: true, results: true, preview: true }, stage: {}, stageSp: {}, closedSp: {},
       q: [
         { id: "m1", session_id: "talks", body: "에이전트가 실제 업무를 대신 실행할 때 책임 소재는 어떻게 정리되고 있나요?", author: "", speaker: "lee-sh", status: "visible", created_at: now - 9 * m },
         { id: "m2", session_id: "talks", body: "국내 스타트업이 '실행 주도국' 전략에서 가장 먼저 집중해야 할 분야는 어디라고 보시나요?", author: "김OO", speaker: "park", status: "visible", created_at: now - 6 * m },
@@ -67,9 +67,9 @@
     LIVE, SESSIONS, hasBad, cid,
 
     async sessionState() { // {talks:{open:true}, ...}
-      if (!LIVE) { const d = mload(); const o = {}; SESSIONS.forEach(s => o[s.id] = { open: d.open[s.id] !== false, stage: (d.stage || {})[s.id] || null, speaker: (d.stageSp || {})[s.id] || null }); o.current = d.current || null; return o; }
-      const rows = await rest("aac_sessions?select=id,is_open,stage_qid,stage_speaker,is_current");
-      const o = {}; rows.forEach(r => { o[r.id] = { open: r.is_open, stage: r.stage_qid, speaker: r.stage_speaker }; if (r.is_current) o.current = r.id; }); return o;
+      if (!LIVE) { const d = mload(); const o = {}; SESSIONS.forEach(s => o[s.id] = { open: d.open[s.id] !== false, stage: (d.stage || {})[s.id] || null, speaker: (d.stageSp || {})[s.id] || null, closed: (d.closedSp || {})[s.id] || [] }); o.current = d.current || null; return o; }
+      const rows = await rest("aac_sessions?select=id,is_open,stage_qid,stage_speaker,is_current,closed_speakers");
+      const o = {}; rows.forEach(r => { o[r.id] = { open: r.is_open, stage: r.stage_qid, speaker: r.stage_speaker, closed: r.closed_speakers || [] }; if (r.is_current) o.current = r.id; }); return o;
     },
 
     async list(sessionId) { // 숨김 제외
@@ -89,6 +89,7 @@
         if (Date.now() - last < 30000) throw new Error("잠시 후 다시 등록해 주세요. (30초에 1건)");
         sessionStorage.setItem("qna_last", Date.now());
         if (d.open[sessionId] === false) throw new Error("이 세션은 질문 접수가 마감되었습니다.");
+        if (((d.closedSp || {})[sessionId] || []).includes(speaker)) throw new Error("이 연사는 질문 접수가 마감되었습니다.");
         const q = { id: "m" + Date.now(), session_id: sessionId, body, author, speaker, status: "visible", created_at: Date.now() };
         d.q.push(q); msave(d); return q;
       }
@@ -108,6 +109,10 @@
     async adminStage(pw, sessionId, speaker, qid) { // 무대 화면: 현재 세션·연사·크게 띄울 질문(null이면 목록)
       if (!LIVE) { const d = mload(); d.current = sessionId; d.stageSp = d.stageSp || {}; d.stageSp[sessionId] = speaker; d.stage[sessionId] = qid; msave(d); return true; }
       return rpc("aac_admin_stage", { p_pw: pw, p_session: sessionId, p_speaker: speaker, p_qid: qid });
+    },
+    async adminSpeakerOpen(pw, sessionId, speaker, open) { // 연사별 접수 열기/마감
+      if (!LIVE) { const d = mload(); d.closedSp = d.closedSp || {}; const a = (d.closedSp[sessionId] || []).filter(x => x !== speaker); if (!open) a.push(speaker); d.closedSp[sessionId] = a; msave(d); return true; }
+      return rpc("aac_admin_speaker_open", { p_pw: pw, p_session: sessionId, p_speaker: speaker, p_open: open });
     },
     async adminOpen(pw, sessionId, open) {
       if (!LIVE) { const d = mload(); d.open[sessionId] = open; msave(d); return true; }

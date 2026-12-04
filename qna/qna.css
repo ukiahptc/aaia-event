@@ -73,6 +73,8 @@ button{cursor:pointer;background:none;border:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .chips button{padding:8px 14px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:700;color:var(--tx2)}
 .chips button small{margin-left:5px;font-size:12px;font-weight:500;color:var(--tx3)}
+.chips button:disabled{opacity:.35;cursor:default}
+.spks button.shut b{color:var(--tx3)}
 .chips button.on{background:var(--lav);border-color:var(--lav);color:var(--bg)}
 .chips button.on small{color:rgba(10,12,34,.65)}
 .sheet textarea{display:block;width:100%;min-height:130px;resize:vertical;padding:14px 16px;border-radius:14px;
