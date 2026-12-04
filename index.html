@@ -134,19 +134,22 @@
   .loc .warn{margin-top:28px;font-size:16px;color:var(--tx2)}
   .loc .warn b{color:#fff;margin-right:10px}
 
-  /* 주최·주관 */
-  .orgs{padding:80px 0;border-top:1px solid var(--line)}
+  /* 주최·주관 (원본 색 로고 → 흰 띠) */
+  .orgs{padding:70px 0;background:#fff;color:#1A2150;position:relative;z-index:1}
   .orgs .wrap{display:grid;grid-template-columns:1fr 3fr;gap:0;align-items:start}
-  .orgs .hd small{font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--lav)}
-  .orgs .row{display:flex;align-items:center;gap:30px;padding:22px 0;border-bottom:1px solid var(--line)}
-  .orgs .row:first-child{border-top:1px solid var(--line2)}
-  .orgs .row>span{flex:none;width:60px;font-size:15px;font-weight:700;color:var(--tx3)}
-  .orgs .logos{display:flex;flex-wrap:wrap;align-items:center;gap:22px 38px}
-  .orgs .logos img{height:24px;width:auto;opacity:.92}
-  .orgs .logos img.alliance{height:16px}
-  .orgs .logos img.msit{height:30px}
-  .orgs .logos img.nia{height:20px}
-
+  .orgs .hd small{font-size:14px;font-weight:700;letter-spacing:.14em;color:#5B4BC4}
+  .orgs .row{display:flex;align-items:center;gap:30px;padding:24px 0;border-bottom:1px solid #E3E6F0}
+  .orgs .row:first-child{border-top:1px solid #C9CEDE}
+  .orgs .row>span{flex:none;width:60px;font-size:15px;font-weight:700;color:#6E7594}
+  .orgs .logos{display:flex;flex-wrap:wrap;align-items:center;gap:26px 44px}
+  .orgs .logos img{height:30px;width:auto}
+  .orgs .logos img.msit{height:34px}
+  .orgs .logos img.nia{height:24px}
+  .orgs .logos img.iitp{height:32px}
+  .orgs .logos img.nipa{height:36px}
+  .orgs .logos .cap{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#3A3F55;white-space:nowrap}
+  .orgs .logos .cap img.tta{height:40px}
+  .orgs .logos .cap img.aisi{height:30px}
   /* 푸터 */
   footer{padding:80px 0 40px;border-top:1px solid var(--line);background:rgba(0,0,0,.2)}
   footer .cols{display:grid;grid-template-columns:4fr 2fr 2fr 4fr;gap:40px}
@@ -187,7 +190,7 @@
     .tr .ln{grid-column:1/-1}.tr b{font-size:18px}.tr i{font-size:15px}
     .loc .place{font-size:22px}
     .orgs .row{flex-direction:column;align-items:flex-start;gap:14px}
-    .orgs .logos{gap:16px 24px}.orgs .logos img{height:19px}.orgs .logos img.msit{height:24px}.orgs .logos img.nia{height:16px}
+    .orgs .logos{gap:18px 26px}.orgs .logos img{height:22px}.orgs .logos img.msit{height:26px}.orgs .logos img.nia{height:18px}.orgs .logos img.iitp{height:24px}.orgs .logos .cap{font-size:14px;gap:8px}.orgs .logos .cap img.tta{height:30px}.orgs .logos .cap img.aisi{height:22px}
     footer .cols{grid-template-columns:1fr 1fr}
     footer .brand,footer .contact{grid-column:1/-1}
   }
@@ -349,10 +352,10 @@
       <div class="row"><span>주최</span><div class="logos"><img class="msit" src="assets/org/msit.png" alt="과학기술정보통신부"></div></div>
       <div class="row"><span>주관</span><div class="logos">
         <img class="nia" src="assets/org/nia.png" alt="한국지능정보사회진흥원(NIA)">
-        <img src="assets/org/nipa.png" alt="정보통신산업진흥원(NIPA)">
-        <img src="assets/org/iitp.png" alt="정보통신기획평가원(IITP)">
-        <img src="assets/org/tta.png" alt="한국정보통신기술협회(TTA)">
-        <img src="assets/org/aisi.png" alt="인공지능안전연구소(AISI)">
+        <img class="nipa" src="assets/org/nipa.png" alt="정보통신산업진흥원(NIPA)">
+        <img class="iitp" src="assets/org/iitp.png" alt="정보통신기획평가원(IITP)">
+        <span class="cap"><img class="tta" src="assets/org/tta.png" alt="TTA">한국정보통신기술협회</span>
+        <span class="cap"><img class="aisi" src="assets/org/aisi.png" alt="AISI">인공지능안전연구소</span>
       </div></div>
     </div>
   </div>
@@ -391,10 +394,10 @@
       <div class="row"><span>주최</span><div class="logos"><img class="msit" src="assets/org/msit.png" alt="과학기술정보통신부"></div></div>
       <div class="row"><span>주관</span><div class="logos">
         <img class="nia" src="assets/org/nia.png" alt="한국지능정보사회진흥원(NIA)">
-        <img src="assets/org/nipa.png" alt="정보통신산업진흥원(NIPA)">
-        <img src="assets/org/iitp.png" alt="정보통신기획평가원(IITP)">
-        <img src="assets/org/tta.png" alt="한국정보통신기술협회(TTA)">
-        <img src="assets/org/aisi.png" alt="인공지능안전연구소(AISI)">
+        <img class="nipa" src="assets/org/nipa.png" alt="정보통신산업진흥원(NIPA)">
+        <img class="iitp" src="assets/org/iitp.png" alt="정보통신기획평가원(IITP)">
+        <span class="cap"><img class="tta" src="assets/org/tta.png" alt="TTA">한국정보통신기술협회</span>
+        <span class="cap"><img class="aisi" src="assets/org/aisi.png" alt="AISI">인공지능안전연구소</span>
       </div></div>
     </div>
   </div>
