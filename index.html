@@ -301,6 +301,31 @@
     .bul li{grid-template-columns:56px 1fr;font-size:15px}
     .map{min-height:220px}
   }
+.purp{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line2)}
+.purp>div{padding:30px 28px 34px 0}.purp>div+div{padding-left:28px;border-left:1px solid var(--line)}
+.purp em{display:block;font-style:normal;font-size:15px;font-weight:700;color:var(--lav);letter-spacing:.06em;margin-bottom:16px}
+.purp b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.purp p{font-size:16px;line-height:1.6;color:var(--tx2)}
+.purp-note{margin-top:28px;font-size:17px;color:var(--tx2)}.purp-note b{color:#fff}
+.hlist{border-top:1px solid var(--line2)}
+.hlist a{display:grid;grid-template-columns:110px 1fr auto;gap:24px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
+.hlist time{font-size:15px;font-weight:700;color:var(--tx3)}
+.hlist b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.hlist span{display:block;margin-top:6px;font-size:16px;color:var(--tx2)}
+.hlist i{font-style:normal;font-size:15px;color:var(--tx3)}.hlist a:hover b,.hlist a:hover i{color:var(--lav)}
+@media (max-width:820px){.purp{grid-template-columns:1fr}.purp>div,.purp>div+div{padding:22px 0;border-left:0;border-bottom:1px solid var(--line)}.purp b{font-size:19px}
+.hlist a{grid-template-columns:1fr;gap:4px;padding:20px 0}.hlist b{font-size:18px}.hlist i{display:none}}
+.kfig{position:relative;padding:110px 0;border-top:1px solid var(--line);overflow:hidden}
+.kfig:before{content:"";position:absolute;inset:0;background:url(assets/bg-cover.jpg) center 88%/cover;opacity:.95}
+.kfig .wrap{position:relative;display:grid;grid-template-columns:repeat(4,1fr)}
+.kfig .wrap>div{padding:0 28px;border-left:1px solid var(--line2)}
+.kfig strong{display:block;font-size:76px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.kfig strong small{font-size:30px;font-weight:700;margin-left:4px;color:var(--lav)}
+.kfig span{display:block;margin-top:18px;font-size:16px;color:var(--tx2)}
+.faces{display:flex;gap:6px}.faces img{width:54px;height:72px;object-fit:cover;object-position:top;border-radius:4px;background:#1a1d3a}
+.hlist a{grid-template-columns:110px 1fr 180px}.hlist .faces{justify-content:flex-end;align-self:center}.hlist i{text-align:right}
+@media (max-width:820px){.kfig{padding:70px 0}.kfig .wrap{grid-template-columns:1fr 1fr;row-gap:44px}.kfig .wrap>div{padding:0 0 0 18px}.kfig strong{font-size:48px}.kfig strong small{font-size:20px}.kfig span{font-size:14px;margin-top:12px}
+.hlist a{grid-template-columns:1fr}.hlist .faces{justify-content:flex-start;margin-top:10px}.faces img{width:46px;height:61px}}
 </style>
 </head>
 <body>
@@ -380,6 +405,38 @@
     </div>
   </div>
 </section>
+<section class="kfig">
+<div class="wrap">
+<div><strong>4<small>시간</small></strong><span>13:00 ~ 17:00</span></div>
+<div><strong>6<small>인</small></strong><span>특별강연 · 사업 성과 연사</span></div>
+<div><strong>300<small>여 명</small></strong><span>참석 규모</span></div>
+<div><strong>8<small>명</small></strong><span>경품 추첨 당첨</span></div>
+</div>
+</section>
+<section class="sec">
+<div class="wrap">
+<div class="hd"><small>PURPOSE</small><h2>행사 목적</h2></div>
+<div>
+<div class="purp">
+<div><em>01</em><b>최신 이슈와 미래 전망</b><p>에이전틱 AI의 최신 이슈와 앞으로의 전망을 공유합니다.</p></div>
+<div><em>02</em><b>회원사 간 연결</b><p>에이전틱 AI 얼라이언스 회원사 사이의 연결을 강화합니다.</p></div>
+<div><em>03</em><b>차년도 계획 공유</b><p>2027년 에이전틱 AI 사업계획을 공유하고 함께 논의합니다.</p></div>
+</div>
+<p class="purp-note">이를 통해 <b>에이전틱 AI 민·관 협력</b>을 강화합니다.</p>
+</div>
+</div>
+</section>
+<section class="sec">
+<div class="wrap">
+<div class="hd"><small>HIGHLIGHTS</small><h2>주요 프로그램</h2></div>
+<div class="hlist">
+<a href="#program"><time>13:15</time><div><b>에이전틱 AI 얼라이언스 활동 보고 및 시상식</b><span>'26 활동 보고 · 에이전틱 AI 혁신 유공 표창</span></div><i>프로그램 →</i></a>
+<a href="#speakers"><time>13:40</time><div><b>특별강연</b><span>피클 · 오픈AI · LG AI연구원 연사 3인</span></div><div class="faces"><img src="assets/speakers/park.jpg" alt=""><img src="assets/speakers/lee-sh.jpg" alt=""><img src="assets/speakers/lee-mt.jpg" alt=""></div></a>
+<a href="#speakers"><time>15:00</time><div><b>2026년 에이전틱 AI 사업 성과</b><span>카카오 · 솔트웨어 · 심심이 사례 발표</span></div><div class="faces"><img src="assets/speakers/yoo.jpg?v=4" alt=""><img src="assets/speakers/lee-ch.jpg?v=4" alt=""><img src="assets/speakers/choi.jpg?v=4" alt=""></div></a>
+<a href="#program"><time>16:00</time><div><b>2027년 에이전틱 AI Preview</b><span>NIA · NIPA · IITP · TTA 사업계획 공유 및 토론</span></div><i>프로그램 →</i></a>
+</div>
+</div>
+</section>
 <section class="sec">
   <div class="wrap">
     <div class="hd"><small>OVERVIEW</small><h2>행사 개요</h2></div>
@@ -387,7 +444,7 @@
       <div><dt>행사명</dt><dd>Agentic AI Connect 2026<span>에이전틱 AI 얼라이언스 성과공유회</span></dd></div>
       <div><dt>일시</dt><dd>2026. 12. 18.(금) 13:00 ~ 17:00<span>등록 12:00부터</span></dd></div>
       <div><dt>장소</dt><dd>코엑스 마곡 4F 르웨스트홀 A</dd></div>
-      <div><dt>대상</dt><dd>에이전틱 AI에 관심있는 누구나</dd></div>
+      <div><dt>대상</dt><dd>에이전틱 AI에 관심있는 누구나<span>관계기관 · 얼라이언스 회원사 · 일반 참가자 등 300여 명</span></dd></div>
       <div><dt>주최</dt><dd>과학기술정보통신부</dd></div>
       <div><dt>주관</dt><dd>한국지능정보사회진흥원(NIA), 정보통신산업진흥원(NIPA), 정보통신기획평가원(IITP), 한국정보통신기술협회(TTA), 인공지능안전연구소(AISI)</dd></div>
     </dl>
