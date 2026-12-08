@@ -116,3 +116,36 @@ button{cursor:pointer;background:none;border:0}
 .tbl td.n{max-width:220px;color:var(--tx2);white-space:pre-wrap;overflow-wrap:anywhere}
 .tbl .empty{padding:60px 0;text-align:center;color:var(--tx3)}
 body.admin{--w:1200px}
+
+/* 분과 안내 팝업 */
+.fld label .info{margin-left:10px;font-size:13px;font-weight:700;color:var(--lav);border-bottom:1px solid rgba(185,168,255,.45);line-height:1.3}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(3,4,14,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.modal[hidden]{display:none}
+.sheet{width:100%;max-width:560px;max-height:calc(100vh - 40px);overflow:auto;padding:24px 24px 20px;border-radius:20px;background:var(--bg2);border:1px solid var(--line2)}
+.mh{display:flex;align-items:center;margin-bottom:14px}
+.mh h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.x{margin-left:auto;width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--tx2)}
+.x:hover{background:rgba(255,255,255,.06);color:#fff}
+.dtabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;gap:18px}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:none;padding:10px 0 11px;font-size:15px;font-weight:700;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.dtabs button.on{color:#fff;border-color:var(--lav)}
+.dbody{padding:20px 0 18px}
+.dbody small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--lav)}
+.dbody h4{margin-top:6px;font-size:18px;line-height:1.45;font-weight:800;letter-spacing:-.02em}
+.dbody .dl{margin-top:18px;font-size:13px;font-weight:700;color:var(--tx3)}
+.dbody ul{list-style:none;margin-top:6px}
+.dbody li{position:relative;padding:6px 0 6px 14px;font-size:15px;color:var(--tx2);line-height:1.5}
+.dbody li:before{content:"";position:absolute;left:0;top:15px;width:5px;height:1px;background:var(--tx3)}
+.dbody dl{margin-top:16px;border-top:1px solid var(--line)}
+.dbody dl div{display:grid;grid-template-columns:96px 1fr;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dbody dt{color:var(--tx3);font-weight:600}
+.btn.wide{width:100%;max-width:none}
+.btn.off{background:transparent;color:var(--tx2);border:1px solid var(--line2)}
+.src{margin-top:12px;font-size:12px;color:var(--tx3);text-align:center}
+@media (max-width:640px){
+  .modal{align-items:flex-end;padding:0}
+  .sheet{max-width:none;border-radius:20px 20px 0 0;border-bottom:0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));max-height:90vh}
+  .dbody h4{font-size:17px}.dbody li{font-size:14px}
+}

@@ -33,7 +33,7 @@
     <div>
       <div class="fld"><label for="company">기업명<i>*</i></label><input id="company" maxlength="60" autocomplete="organization" required></div>
       <div class="fld"><label for="biz">주요 사업 분야</label><input id="biz" maxlength="100" placeholder="예: 금융 상담 에이전트, AI 플랫폼"></div>
-      <div class="fld"><label>관심 분과 <span class="opt">(복수 선택 가능)</span></label>
+      <div class="fld"><label>관심 분과 <span class="opt">(복수 선택 가능)</span><button type="button" class="info" id="divinfo">분과 설명 보기</button></label>
         <div class="chips" id="divs"><button type="button" data-v="기술분과">기술분과</button><button type="button" data-v="생태계분과">생태계분과</button><button type="button" data-v="산업분과">산업분과</button><button type="button" data-v="안전·신뢰분과">안전·신뢰분과</button></div></div>
     </div>
   </section>
@@ -81,6 +81,16 @@
   <div class="acts"><a href="../">행사 안내로 돌아가기</a><button id="again" type="button">다른 담당자 추가 신청</button></div>
 </section>
 </main>
+
+<div class="modal" id="dmodal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dmt">
+    <div class="mh"><h3 id="dmt">분과 안내</h3><button type="button" class="x" id="dclose" aria-label="닫기">✕</button></div>
+    <nav class="dtabs" id="dtabs"></nav>
+    <div class="dbody" id="dbody"></div>
+    <button type="button" class="btn wide" id="dpick"></button>
+    <p class="src">출처: 에이전틱 AI 얼라이언스 홈페이지(aaia.kr)</p>
+  </div>
+</div>
 <div class="mock" id="mock" hidden>미리보기 모드 · 이 기기에만 저장됩니다</div>
 
 <script src="config.js"></script>
@@ -156,6 +166,41 @@
   document.querySelectorAll("#divs button").forEach(b => b.addEventListener("click", () => {
     b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on"));
   }));
+
+  // 분과 안내 팝업 (aaia.kr 분과 소개 원문)
+  const DIVS = [
+    { v: "기술분과", en: "DIV-01 · Technology", one: "Agentic AI 기술 동향, 아키텍처, 성능평가 체계 중심의 기술 네트워크 운영",
+      dir: ["국내외 Agentic AI 기술 동향, 서비스 사례, 성능평가 체계 논의", "타 분과와의 협력을 통한 Agentic AI 기술 네트워크 구축", "산업 적용과 생태계 확산을 지원할 수 있는 기술 기반 마련"],
+      lead: "LG AI연구원", sec: "정보통신기획평가원(IITP)" },
+    { v: "생태계분과", en: "DIV-03 · Ecosystem", one: "서비스·도구 연계와 시장 검증을 통한 개방형 유통 생태계 조성",
+      dir: ["시장에서 신뢰할 수 있는 Agentic AI 기술·도구의 발굴 및 검증", "Agentic AI 서비스·솔루션의 유통·확산 및 활용 생태계 조성", "산·학·연·관 협력을 통한 공동 시장 창출", "국내외 에이전틱 AI 서비스 시장 확대 및 마켓 활성화"],
+      lead: "카카오", sec: "한국지능정보사회진흥원(NIA)" },
+    { v: "산업분과", en: "DIV-02 · Industry", one: "산업 현장 수요와 애로사항을 기반으로 수요-공급 매칭 및 사업화 협력 추진",
+      dir: ["산업별 고유 수요 및 현장 도입 경험 발굴", "기업의 Agentic AI 도입 과정에서 발생하는 애로사항 수렴", "Bottom-up 방식의 산업 현장 수요를 기술·정책 논의와 연계", "수요기업과 AI 공급기업 간 실질적 네트워크 및 협력 기반 마련"],
+      lead: "NC AI", sec: "정보통신산업진흥원(NIPA)" },
+    { v: "안전·신뢰분과", en: "DIV-04 · Safety & Trust", one: "안전·신뢰 동향 분석, 위험 사례 연구, 평가·검증 기반 마련",
+      dir: ["국내외 Agentic AI 안전·신뢰 동향 분석 및 공유", "주요 오류 및 위험 사례에 대한 케이스 스터디 추진", "타 분과와의 협력을 통한 Agentic AI 안전·신뢰 네트워크 운영", "책임 있는 Agentic AI 활용을 위한 평가·검증 기반 마련"],
+      lead: "숭실대학교", sec: "TTA · 인공지능안전연구소" }
+  ];
+  let dcur = 0;
+  const chip = v => document.querySelector(`#divs button[data-v="${v}"]`);
+  function drender() {
+    const d = DIVS[dcur];
+    $("dtabs").innerHTML = DIVS.map((x, i) => `<button type="button" class="${i === dcur ? "on" : ""}" data-i="${i}">${x.v}</button>`).join("");
+    $("dbody").innerHTML = `<small>${d.en}</small><h4>${d.one}</h4>
+      <p class="dl">추진 방향</p><ul>${d.dir.map(t => `<li>${t}</li>`).join("")}</ul>
+      <dl><div><dt>분과 대표</dt><dd>${d.lead}</dd></div><div><dt>간사기관</dt><dd>${d.sec}</dd></div></dl>`;
+    const on = chip(d.v).classList.contains("on");
+    $("dpick").textContent = on ? "선택 해제" : d.v + " 선택";
+    $("dpick").classList.toggle("off", on);
+  }
+  $("dtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { dcur = +b.dataset.i; drender(); } });
+  $("dpick").addEventListener("click", () => { chip(DIVS[dcur].v).click(); drender(); });
+  $("divinfo").addEventListener("click", e => { e.preventDefault(); dcur = 0; drender(); $("dmodal").hidden = false; });
+  const dclose = () => $("dmodal").hidden = true;
+  $("dclose").addEventListener("click", dclose);
+  $("dmodal").addEventListener("click", e => { if (e.target === $("dmodal")) dclose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") dclose(); });
 
   $("again").addEventListener("click", () => {
     ["name", "title", "phone", "email", "note"].forEach(id => $(id).value = "");
