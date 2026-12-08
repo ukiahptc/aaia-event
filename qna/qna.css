@@ -18,7 +18,10 @@ button{cursor:pointer;background:none;border:0}
   background:rgba(10,12,34,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;width:100%}
 .top .logo img{height:22px;display:block}
-.top .back{margin-left:auto;font-size:14px;font-weight:600;color:var(--tx2)}
+.top .hub{margin-left:auto;padding:7px 14px;border-radius:999px;border:1px solid rgba(185,168,255,.55);font-size:14px;font-weight:700;color:var(--lav);white-space:nowrap}
+.top .hub:hover{background:rgba(185,168,255,.12)}
+.top .back{font-size:14px;font-weight:600;color:var(--tx2);white-space:nowrap}
+@media (max-width:640px){.top .wrap{gap:10px}.top .logo img{height:15px}.top .hub{padding:6px 11px;font-size:13px}.top .back{font-size:13px}}
 .top .back:hover{color:#fff}
 
 /* 서브 히어로 */
