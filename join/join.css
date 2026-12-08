@@ -17,7 +17,7 @@ button{cursor:pointer;background:none;border:0}
 .top{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;
   background:rgba(10,12,34,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;width:100%}
-.top .logo img{height:15px;display:block}
+.top .logo img{height:22px;display:block}
 .top .back{margin-left:auto;font-size:14px;font-weight:600;color:var(--tx2)}
 .top .back:hover{color:#fff}
 
