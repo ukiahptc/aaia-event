@@ -64,6 +64,20 @@
   .hero .eyebrow{font-size:18px;font-weight:600;color:var(--lav);margin-bottom:22px}
   .hero h1{font-size:132px;line-height:.98;font-weight:800;letter-spacing:-.045em}
   .hero h1 em{font-style:normal;color:var(--lav)}
+  /* 히어로 오른쪽 바로가기 (PC 전용) */
+  .hero .hrow{display:flex;align-items:center;justify-content:space-between;gap:36px}
+  .hero .hrow h1{white-space:nowrap;font-size:118px}
+  .hacts{display:flex;flex-direction:column;gap:18px;width:360px;flex:none}
+  .hacts a{position:relative;display:block;padding:24px 64px 24px 28px;border-radius:18px;
+    background:linear-gradient(135deg,rgba(124,104,220,.55),rgba(88,72,170,.38));border:1px solid rgba(185,168,255,.45);
+    backdrop-filter:blur(6px);transition:transform .2s,background .2s,border-color .2s}
+  .hacts a:hover{transform:translateY(-3px);background:linear-gradient(135deg,rgba(150,128,245,.7),rgba(104,86,200,.5));border-color:var(--lav)}
+  .hacts small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--lav);margin-bottom:8px}
+  .hacts b{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .hacts p{margin-top:8px;font-size:14px;white-space:nowrap;color:var(--tx2);line-height:1.45}
+  .hacts .ar{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--lav)}
+  @media (max-width:1200px) and (min-width:821px){.hacts{width:300px}.hacts a{padding:20px 52px 20px 22px}.hacts b{font-size:20px}.hacts p{font-size:12.5px;white-space:normal}.hero .hrow h1{font-size:clamp(64px,8.2vw,96px)}}
+  @media (max-width:820px){.hacts{display:none}.hero .hrow h1{white-space:normal;font-size:54px}}
   .hero .meta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:90px;border-top:1px solid var(--line2)}
   .hero .meta div{padding:26px 0 34px;border-right:1px solid var(--line)}
   .hero .meta div:last-child{border-right:0}
@@ -349,7 +363,13 @@
 <div class="tab" data-tab="home">
 <section class="hero">
   <div class="wrap">
-    <h1>Agentic AI<br><em>Connect</em> 2026</h1>
+    <div class="hrow">
+      <h1>Agentic AI<br><em>Connect</em> 2026</h1>
+      <div class="hacts">
+        <a href="qna/"><small>LIVE Q&amp;A</small><b>실시간 질의</b><p>세션별 연사에게 질문을 남겨 주세요</p><span class="ar">→</span></a>
+        <a href="join/"><small>MEMBERSHIP</small><b>회원사 가입 희망 신청</b><p>얼라이언스 가입에 관심 있는 기업은 남겨 주세요</p><span class="ar">→</span></a>
+      </div>
+    </div>
     <div class="meta">
       <div><small>DATE</small><b>2026. 12. 18.(금)</b></div>
       <div><small>TIME</small><b>13:00 ~ 17:00</b></div>
