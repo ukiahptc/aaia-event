@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>가입 희망 신청 관리 · Agentic AI Connect 2026</title>
+<meta name="theme-color" content="#0A0C22">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="join.css">
+</head>
+<body class="admin">
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/logo-alliance.png" alt="Agentic AI Alliance"></a>
+  <a class="back" href="./">신청 페이지 →</a>
+</div></header>
+
+<main class="wrap">
+  <form class="login" id="login">
+    <h2>가입 희망 신청 관리</h2>
+    <input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password">
+    <button class="btn" type="submit">들어가기</button>
+    <p class="msg" id="lmsg"></p>
+  </form>
+
+  <section id="app" hidden>
+    <div class="bar">
+      <h2>신청 목록<span id="cnt">0</span></h2>
+      <span class="sp"></span>
+      <input id="qs" placeholder="기업명·이름 검색">
+      <button class="ghost" id="reload" type="button">새로고침</button>
+      <button class="btn" id="csv" type="button">엑셀(CSV) 내려받기</button>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>신청 시각</th><th>기업명</th><th>관심 분과</th><th>담당자</th><th>연락처</th><th>이메일</th><th>문의 사항</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<div class="mock" id="mock" hidden>미리보기 모드 · 비밀번호 1218</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const CFG = window.QNA_CONFIG || {};
+  const LIVE = !!(CFG.url && CFG.key);
+  const $ = id => document.getElementById(id);
+  if (!LIVE) $("mock").hidden = false;
+  let pw = sessionStorage.getItem("join_pw") || "", data = [];
+
+  async function list() {
+    if (!LIVE) {
+      if (pw !== "1218") throw new Error("비밀번호가 맞지 않습니다.");
+      return JSON.parse(localStorage.getItem("join_mock") || "[]").reverse();
+    }
+    const r = await fetch(CFG.url + "/rest/v1/rpc/aac_join_list", {
+      method: "POST",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_pw: pw })
+    });
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((d && d.message) || "불러오기 실패");
+    return d;
+  }
+
+  const fmt = s => { const d = new Date(s), p = n => String(n).padStart(2, "0");
+    return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function render() {
+    const q = $("qs").value.trim().toLowerCase();
+    const v = q ? data.filter(r => (r.company + " " + r.name).toLowerCase().includes(q)) : data;
+    $("cnt").textContent = data.length;
+    $("rows").innerHTML = v.length ? v.map(r => `<tr>
+      <td class="t">${fmt(r.created_at)}</td>
+      <td><b>${esc(r.company)}</b>${r.biz ? `<small>${esc(r.biz)}</small>` : ""}</td>
+      <td>${esc((r.divs || []).join(", "))}</td>
+      <td><b>${esc(r.name)}</b>${r.title ? `<small>${esc(r.title)}</small>` : ""}</td>
+      <td class="t" style="color:#fff">${esc(r.phone)}</td>
+      <td>${esc(r.email)}</td>
+      <td class="n">${esc(r.note)}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="empty">${q ? "검색 결과가 없습니다." : "아직 신청이 없습니다."}</td></tr>`;
+  }
+
+  async function load() {
+    data = await list();
+    render();
+  }
+
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault(); pw = $("pw").value; $("lmsg").textContent = "";
+    try { await load(); sessionStorage.setItem("join_pw", pw); $("login").hidden = true; $("app").hidden = false; }
+    catch (err) { $("lmsg").textContent = err.message; }
+  });
+  $("reload").addEventListener("click", () => load().catch(err => alert(err.message)));
+  $("qs").addEventListener("input", render);
+
+  $("csv").addEventListener("click", () => {
+    const H = ["신청 시각", "기업명", "주요 사업 분야", "관심 분과", "이름", "부서·직책", "연락처", "이메일", "문의 사항"];
+    const cell = s => { s = String(s == null ? "" : s); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const t = s => { const d = new Date(s), p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+    const lines = [H.map(cell).join(",")].concat(data.map(r =>
+      [t(r.created_at), r.company, r.biz, (r.divs || []).join(", "), r.name, r.title, r.phone, r.email, r.note].map(cell).join(",")));
+    const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"), d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `회원사_가입희망_${d.getMonth() + 1}${String(d.getDate()).padStart(2, "0")}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  if (pw) load().then(() => { $("login").hidden = true; $("app").hidden = false; }).catch(() => sessionStorage.removeItem("join_pw"));
+})();
+</script>
+</body>
+</html>
