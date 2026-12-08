@@ -87,6 +87,7 @@
     .hacts p{margin-top:4px;font-size:13px;white-space:normal}
     .hacts .ar{right:18px;font-size:20px}
     .hero .meta{margin-top:36px}
+    body[data-page=home] .top .live.mo{display:none!important}
   }
   .hero .meta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:90px;border-top:1px solid var(--line2)}
   .hero .meta div{padding:26px 0 34px;border-right:1px solid var(--line)}
@@ -705,6 +706,7 @@
     if(ids.indexOf(t)<0)t='home';
     document.querySelectorAll('.tab').forEach(function(s){s.classList.toggle('on',s.dataset.tab===t)});
     document.querySelectorAll('[data-t]').forEach(function(x){x.classList.toggle('on',x.dataset.t===t)});
+    document.body.setAttribute('data-page',t);
     var el=a&&document.getElementById(a);
     if(el){setTimeout(function(){var y=el.getBoundingClientRect().top+window.scrollY-100;window.scrollTo({top:y,behavior:'smooth'})},30);}
     else window.scrollTo(0,0);
