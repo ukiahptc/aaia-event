@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>회원사 가입 희망 신청 · Agentic AI Connect 2026</title>
+<meta name="description" content="에이전틱 AI 얼라이언스 회원사 가입을 희망하는 기업의 연락처를 남겨 주세요.">
+<meta property="og:title" content="회원사 가입 희망 신청 · Agentic AI Alliance">
+<meta property="og:description" content="연락처를 남겨 주시면 정식 가입 신청서를 보내드립니다.">
+<meta property="og:image" content="https://event.aaia.kr/assets/og.jpg">
+<meta name="theme-color" content="#0A0C22">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="join.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../"><img src="../assets/logo-alliance.png" alt="Agentic AI Alliance"></a>
+  <a class="back" href="../">행사 안내 →</a>
+</div></header>
+
+<div class="qhero"><div class="wrap">
+  <small>MEMBERSHIP</small>
+  <h1>회원사 가입 희망 신청</h1>
+  <p>에이전틱 AI 얼라이언스 가입에 관심 있는 기업의 연락처를 남겨 주세요.<br>행사 이후 담당자 이메일로 정식 가입 신청서를 보내드립니다.</p>
+</div></div>
+
+<main class="wrap">
+<form class="form" id="f" novalidate>
+  <section class="grp">
+    <h2>기업 정보</h2>
+    <div>
+      <div class="fld"><label for="company">기업명<i>*</i></label><input id="company" maxlength="60" autocomplete="organization" required></div>
+      <div class="fld"><label for="biz">주요 사업 분야</label><input id="biz" maxlength="100" placeholder="예: 금융 상담 에이전트, AI 플랫폼"></div>
+      <div class="fld"><label>관심 분과 <span class="opt">(복수 선택 가능)</span></label>
+        <div class="chips" id="divs"><button type="button" data-v="기술분과">기술분과</button><button type="button" data-v="생태계분과">생태계분과</button><button type="button" data-v="산업분과">산업분과</button><button type="button" data-v="안전·신뢰분과">안전·신뢰분과</button></div></div>
+    </div>
+  </section>
+
+  <section class="grp">
+    <h2>담당자 정보</h2>
+    <div>
+      <div class="row2">
+        <div class="fld"><label for="name">이름<i>*</i></label><input id="name" maxlength="30" autocomplete="name" required></div>
+        <div class="fld"><label for="title">부서 · 직책</label><input id="title" maxlength="50" placeholder="예: 사업개발팀 팀장"></div>
+      </div>
+      <div class="row2" style="margin-top:18px">
+        <div class="fld"><label for="phone">연락처<i>*</i></label><input id="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required></div>
+        <div class="fld"><label for="email">이메일<i>*</i></label><input id="email" type="email" inputmode="email" maxlength="100" autocomplete="email" placeholder="신청서를 받을 주소" required></div>
+      </div>
+      <div class="fld"><label for="note">문의 사항</label><textarea id="note" maxlength="300" placeholder="가입 관련해 궁금한 점이 있으면 남겨 주세요"></textarea></div>
+    </div>
+  </section>
+
+  <section class="grp">
+    <h2>개인정보 수집·이용 동의</h2>
+    <div>
+      <div class="terms">
+        <table>
+          <tr><th>수집 항목</th><td>담당자 이름, 부서·직책, 연락처, 이메일</td></tr>
+          <tr><th>이용 목적</th><td>얼라이언스 회원사 가입 신청서 안내 및 가입 관련 연락</td></tr>
+          <tr><th>보유 기간</th><td>목적 달성 후 지체 없이 파기 (최대 2027년 6월 30일)</td></tr>
+        </table>
+        <p>동의를 거부할 수 있으며, 거부 시 가입 희망 신청이 제한됩니다.</p>
+      </div>
+      <label class="agree"><input type="checkbox" id="agree"> 위 내용에 동의합니다<i>(필수)</i></label>
+    </div>
+  </section>
+
+  <div class="sub"><span></span><div>
+    <button class="btn" id="send" type="submit">신청하기</button>
+    <p class="msg" id="msg"></p>
+  </div></div>
+</form>
+
+<section class="done" id="done" hidden>
+  <h2>신청이 접수되었습니다</h2>
+  <p>남겨 주신 이메일로 행사 이후 정식 가입 신청서를 보내드리겠습니다.</p>
+  <dl class="sum" id="sum"></dl>
+  <div class="acts"><a href="../">행사 안내로 돌아가기</a><button id="again" type="button">다른 담당자 추가 신청</button></div>
+</section>
+</main>
+<div class="mock" id="mock" hidden>미리보기 모드 · 이 기기에만 저장됩니다</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const CFG = window.QNA_CONFIG || {};
+  const LIVE = !!(CFG.url && CFG.key);
+  const $ = id => document.getElementById(id);
+  if (!LIVE) $("mock").hidden = false;
+
+  function cid() {
+    let v = null;
+    try { v = localStorage.getItem("qna_cid"); } catch (e) {}
+    if (!v) {
+      v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/-/g, "");
+      try { localStorage.setItem("qna_cid", v); } catch (e) {}
+    }
+    return v;
+  }
+
+  async function submit(p) {
+    if (!LIVE) {
+      const k = "join_mock", a = JSON.parse(localStorage.getItem(k) || "[]");
+      a.push({ ...p, created_at: new Date().toISOString() });
+      localStorage.setItem(k, JSON.stringify(a));
+      return;
+    }
+    const r = await fetch(CFG.url + "/rest/v1/rpc/aac_join_submit", {
+      method: "POST",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_company: p.company, p_biz: p.biz, p_name: p.name, p_title: p.title,
+        p_phone: p.phone, p_email: p.email, p_note: p.note, p_divs: p.divs, p_agree: p.agree, p_cid: cid() })
+    });
+    if (!r.ok) {
+      let m = "제출에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      try { const d = await r.json(); if (d && d.message) m = d.message; } catch (e) {}
+      throw new Error(m);
+    }
+  }
+
+  const F = ["company", "biz", "name", "title", "phone", "email", "note"];
+  const REQ = { company: "기업명", name: "이름", phone: "연락처", email: "이메일" };
+  const val = id => $(id).value.trim();
+
+  F.forEach(id => $(id).addEventListener("input", () => $(id).parentNode.classList.remove("bad")));
+  $("phone").addEventListener("input", e => {
+    const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+    e.target.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + "-" + d.slice(3)
+      : d.length < 11 ? d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6) : d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  });
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = $("msg"); msg.textContent = "";
+    for (const id in REQ) if (!val(id)) { $(id).parentNode.classList.add("bad"); $(id).focus(); msg.textContent = REQ[id] + "을(를) 입력해 주세요."; return; }
+    if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(val("phone"))) { $("phone").parentNode.classList.add("bad"); $("phone").focus(); msg.textContent = "연락처를 확인해 주세요."; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"))) { $("email").parentNode.classList.add("bad"); $("email").focus(); msg.textContent = "이메일 주소를 확인해 주세요."; return; }
+    if (!$("agree").checked) { msg.textContent = "개인정보 수집·이용에 동의해 주세요."; return; }
+    const p = { agree: true }; F.forEach(id => p[id] = val(id));
+    p.divs = [...document.querySelectorAll("#divs button.on")].map(b => b.dataset.v);
+    const b = $("send"); b.disabled = true; b.textContent = "제출 중…";
+    try {
+      await submit(p);
+      const rows = [["기업명", p.company], ["담당자", p.name + (p.title ? " · " + p.title : "")], ["연락처", p.phone], ["이메일", p.email]];
+      if (p.divs.length) rows.splice(1, 0, ["관심 분과", p.divs.join(", ")]);
+      $("sum").innerHTML = "";
+      rows.forEach(([k, v]) => { const d = document.createElement("div"), t = document.createElement("dt"), s = document.createElement("dd"); t.textContent = k; s.textContent = v; d.append(t, s); $("sum").append(d); });
+      $("f").hidden = true; $("done").hidden = false; scrollTo(0, 0);
+    } catch (err) { msg.textContent = err.message; }
+    b.disabled = false; b.textContent = "신청하기";
+  });
+
+  document.querySelectorAll("#divs button").forEach(b => b.addEventListener("click", () => {
+    b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on"));
+  }));
+
+  $("again").addEventListener("click", () => {
+    ["name", "title", "phone", "email", "note"].forEach(id => $(id).value = "");
+    $("agree").checked = false; $("done").hidden = true; $("f").hidden = false; $("name").focus();
+  });
+})();
+</script>
+</body>
+</html>
