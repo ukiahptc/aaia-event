@@ -77,6 +77,11 @@
       return rest("aac_questions?select=id,session_id,body,author,speaker,status,created_at&session_id=eq." + encodeURIComponent(sessionId) + "&order=created_at.desc&limit=500");
     },
 
+    async listSince(sessionId, since) { // since 이후(포함) 새 질문만. 전송량 절감용
+      if (!LIVE) return mload().q.filter(x => x.session_id === sessionId && x.status !== "hidden" && new Date(x.created_at) >= new Date(since));
+      return rest("aac_questions?select=id,session_id,body,author,speaker,status,created_at&session_id=eq." + encodeURIComponent(sessionId) + "&created_at=gte." + encodeURIComponent(since) + "&order=created_at.desc&limit=500");
+    },
+
     async submit(sessionId, body, author, speaker) {
       body = body.trim(); author = (author || "").trim();
       if (!speaker) throw new Error("질문할 연사를 먼저 선택해 주세요.");
