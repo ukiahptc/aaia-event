@@ -61,7 +61,7 @@
 <div class="mock" id="mock" hidden>미리보기 모드 · 이 기기에만 저장됩니다</div>
 
 <script src="config.js"></script>
-<script src="qna.js"></script>
+<script src="qna.js?v=2"></script>
 <script>
 (() => {
   const Q = QNA, $ = id => document.getElementById(id);
@@ -132,12 +132,26 @@
     }).join("");
   }
 
-  let busy = false;
+  // 6초마다 새 질문만 받아오고(델타), 전체 목록은 30초마다 다시 받아 답변 완료·숨김 상태를 맞춘다.
+  // 매번 전체 목록을 받으면 질문이 쌓일수록 전송량이 커져 무료 한도(월 5GB)를 넘길 수 있음.
+  const FULL_MS = 30000;
+  let busy = false, lastFull = 0, fullFor = "";
   async function load() {
     if (busy) return; busy = true;
     try {
-      const [st, list] = await Promise.all([Q.sessionState(), Q.list(cur)]);
-      state = st; rows = list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); paint();
+      const sid = cur, full = fullFor !== sid || !rows.length || Date.now() - lastFull >= FULL_MS;
+      if (full) {
+        const [st, list] = await Promise.all([Q.sessionState(), Q.list(sid)]);
+        if (sid !== cur) return;
+        state = st; rows = list; lastFull = Date.now(); fullFor = sid;
+      } else {
+        const since = rows.reduce((m, r) => (!m || new Date(r.created_at) > new Date(m) ? r.created_at : m), "");
+        const [st, add] = await Promise.all([Q.sessionState(), Q.listSince(sid, since)]);
+        if (sid !== cur) return;
+        const have = new Set(rows.map(r => r.id));
+        state = st; rows = rows.concat(add.filter(r => !have.has(r.id)));
+      }
+      rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)); paint();
     } finally { busy = false; }
   }
 
