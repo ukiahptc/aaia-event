@@ -76,7 +76,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="qna.js?v=2"></script>
+<script src="qna.js?v=3"></script>
 <script>
 (() => {
   const Q = QNA, $ = id => document.getElementById(id);
@@ -98,7 +98,7 @@
     const s = Q.SESSIONS.find(x => x.id === cur), p = s.speakers.find(x => x.id === who);
     $("sess").textContent = s.title;
     $("who").innerHTML = p
-      ? (PHOTO[p.id] ? `<img src="../assets/speakers/${p.id}.jpg" alt="">` : "") + `<div><b>${Q.esc(p.name)}</b><small>${Q.esc(p.org)}</small></div>` + (p.title ? `<p class="tt">${p.time ? `<i>${Q.esc(p.time)}</i>` : ""}${Q.esc(p.title)}</p>` : "")
+      ? (PHOTO[p.id] ? `<img src="../assets/speakers/${p.id}.jpg?v=5" alt="">` : "") + `<div><b>${Q.esc(p.name)}</b><small>${Q.esc(p.org)}</small></div>` + (p.title ? `<p class="tt">${p.time ? `<i>${Q.esc(p.time)}</i>` : ""}${Q.esc(p.title)}</p>` : "")
       : `<div><b>전체 질문</b><small>${s.speakers.map(x => Q.esc(x.name)).join(" · ")}</small></div>`;
 
     const spot = state[cur] && state[cur].stage && rows.find(r => r.id === state[cur].stage);
