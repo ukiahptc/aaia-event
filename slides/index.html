@@ -74,7 +74,7 @@
       '<div class="doc"><div class="i"><div class="t">' + esc(d.title) + '</div><div class="w"><b>' + esc(d.name) + '</b>' + esc(d.org) + '</div></div><div class="a">' +
       (ready(d) ? '<button class="btn" data-v="' + esc(d.id) + '">열람하기</button>' : '') +
       (canDl(d) ? '<button class="btn line" data-d="' + esc(d.id) + '">내려받기</button>' : '') +
-      (!ready(d) && !canDl(d) ? '<span class="st">비공개</span>' : '') +
+      (!ready(d) && !canDl(d) ? '<span class="st">' + esc(d.note || "비공개") + '</span>' : '') +
       '</div></div>').join("") + '</section>').join("");
   }
   $("list").onclick = e => {
