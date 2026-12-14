@@ -29,7 +29,7 @@
 
 <main class="wrap">
   <div id="list"><p class="empty">불러오는 중…</p></div>
-  <p class="note">발표자료의 저작권은 각 연사와 소속 기관에 있습니다. 화면 촬영·캡처·재배포를 삼가 주세요.<br>열람 화면에는 접속번호와 열람 시각이 표시됩니다.</p>
+  <p class="note">발표자료의 저작권은 각 연사와 소속 기관에 있습니다. 화면 촬영·캡처·재배포를 삼가 주세요.<br>열람 화면에는 열람 시각이 표시됩니다.</p>
 </main>
 
 <div class="vw" id="vw" hidden>
@@ -55,7 +55,6 @@
 <script>
 (function () {
   const S = window.Slides, $ = id => document.getElementById(id);
-  const VID = S.viewerId();
   let docs = [], cur = null, page = 1;
   const cache = new Map(); // "id/ver/n" -> ImageBitmap|HTMLImageElement
 
@@ -122,9 +121,9 @@
     const t = new Date(), z = n => String(n).padStart(2, "0");
     return t.getFullYear() + "." + z(t.getMonth() + 1) + "." + z(t.getDate()) + " " + z(t.getHours()) + ":" + z(t.getMinutes());
   }
-  // 보는 사람마다 다른 접속번호·시각을 슬라이드 위에 직접 그림
+  // 열람 시각을 슬라이드 위에 직접 그림
   function overlay(g, w, h) {
-    const txt = "접속번호 " + VID + " · " + stamp();
+    const txt = "열람 전용 · " + stamp();
     g.save();
     g.font = "600 " + Math.round(w / 64) + "px 'Pretendard Variable', sans-serif";
     g.fillStyle = "rgba(40,40,80,.13)";
@@ -150,7 +149,7 @@
       const c = $("cv"); c.width = bm.width; c.height = bm.height;
       const g = c.getContext("2d"); g.drawImage(bm, 0, 0); overlay(g, c.width, c.height);
       $("ld").hidden = true;
-      $("vf").textContent = "접속번호 " + VID + " · 화면 촬영·캡처·재배포 금지";
+      $("vf").textContent = "화면 촬영·캡처·재배포 금지";
       [n + 1, n + 2, n - 1].forEach(k => { if (k >= 1 && k <= d.pages) bitmap(d, k).catch(() => {}); });
     } catch (e) {
       $("ld").hidden = true;
