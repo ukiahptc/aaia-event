@@ -106,13 +106,6 @@
     async adminClear(pw, id) {
       if (!LIVE) { const d = mload(); const x = d.docs.find(v => v.id === id); Object.assign(x, { ver: "", pages: 0, has_file: false, file_name: "" }); msave(d); return; }
       await fn({ action: "clear", pw, id });
-    },
-
-    // 보는 사람 구분용 접속번호(개인정보 아님)
-    viewerId() {
-      let v = null; try { v = localStorage.getItem("slides_vid"); } catch (e) {}
-      if (!v) { v = Array.from(crypto.getRandomValues(new Uint8Array(3)), x => x.toString(16).padStart(2, "0")).join("").toUpperCase(); try { localStorage.setItem("slides_vid", v); } catch (e) {} }
-      return v;
     }
   };
   window.Slides = api;
