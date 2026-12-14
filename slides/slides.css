@@ -20,6 +20,8 @@ button{cursor:pointer;background:none;border:0}
 .top .logo img{height:22px;display:block}
 .top .back{margin-left:auto;font-size:14px;font-weight:600;color:var(--tx2);white-space:nowrap}
 .top .back:hover{color:#fff}
+.top .hub{margin-left:auto;padding:7px 14px;border-radius:999px;border:1px solid rgba(185,168,255,.55);font-size:14px;font-weight:700;color:var(--lav);white-space:nowrap}
+.top .hub:hover{background:rgba(185,168,255,.12)}
 
 /* 서브 히어로 */
 .qhero{position:relative;padding:56px 0 34px;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -78,7 +80,7 @@ main{padding-bottom:80px}
 
 @media (max-width:640px){
   .wrap{padding:0 18px}
-  .top .logo img{height:15px}.top .back{font-size:13px}
+  .top .logo img{height:15px}.top .back{font-size:13px}.top .hub{padding:6px 11px;font-size:13px}
   .qhero{padding:40px 0 26px}.qhero h1{font-size:32px}.qhero p{font-size:14px}
   .doc{flex-direction:column;align-items:flex-start;gap:12px}
   .doc .t{font-size:16px}
