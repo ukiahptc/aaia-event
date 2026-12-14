@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자료 관리 · Agentic AI Connect 2026</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A0C22">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="slides.css">
+<style>
+  :root{--w:980px}
+  .login{max-width:380px;margin:14vh auto 0;padding:0 24px}
+  .login h1{font-size:30px;font-weight:800;letter-spacing:-.03em}
+  .login p{margin-top:8px;font-size:15px;color:var(--tx2)}
+  .login input{display:block;width:100%;margin-top:26px;padding:15px 18px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line2);font-size:17px;outline:0}
+  .login input:focus{border-color:var(--lav)}
+  .login .btn{width:100%;margin-top:12px;padding:15px;font-size:15px}
+  .lmsg{margin-top:10px;font-size:14px;font-weight:600;color:var(--red);min-height:20px}
+
+  .ah{display:flex;align-items:flex-end;gap:12px;padding:36px 0 18px;border-bottom:1px solid var(--line)}
+  .ah h1{font-size:28px;font-weight:800;letter-spacing:-.03em}
+  .ah p{font-size:14px;color:var(--tx2);margin-top:4px}
+  .ah .sp{flex:1}
+  .ah a,.ah button.sm{font-size:14px;font-weight:600;color:var(--tx2);border-bottom:1px solid var(--line2)}
+  .ah a:hover,.ah button.sm:hover{color:#fff}
+
+  .row{display:grid;grid-template-columns:1fr 84px 84px 260px;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .row.hd{padding:12px 0;font-size:12px;font-weight:700;color:var(--tx3);letter-spacing:.04em}
+  .row.hd span{text-align:center}.row.hd span:first-child{text-align:left}
+  .row .t{font-size:16px;font-weight:700;line-height:1.4}
+  .row .w{font-size:13px;color:var(--tx2);margin-top:2px}
+  .row .w i{font-style:normal;color:var(--lav);margin-left:8px}
+  .row .w i.no{color:var(--tx3)}
+  .row .ss{display:flex;justify-content:center}
+  .row .ac{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .row .ac button{padding:7px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--tx2)}
+  .row .ac button:hover{border-color:var(--lav);color:#fff}
+  .row .ac button.up{border-color:rgba(185,168,255,.55);color:var(--lav)}
+
+  .sw{position:relative;width:56px;height:30px;border-radius:999px;background:rgba(255,255,255,.12);transition:background .15s}
+  .sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+  .sw.on{background:var(--lav)}.sw.on:after{left:29px;background:var(--bg)}
+  .sw:disabled{opacity:.3;cursor:default}
+  .add{margin-top:18px}
+
+  .modal{position:fixed;inset:0;z-index:70;background:rgba(3,4,14,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal[hidden]{display:none}
+  .sheet{width:100%;max-width:520px;max-height:calc(100vh - 40px);overflow:auto;padding:24px;border-radius:20px;background:var(--bg2);border:1px solid var(--line2)}
+  .sheet h3{font-size:20px;font-weight:800;margin-bottom:6px}
+  .sheet .sub{font-size:14px;color:var(--tx2);margin-bottom:18px}
+  .sheet label{display:block;font-size:13px;font-weight:600;color:var(--tx2);margin:12px 0 6px}
+  .sheet input[type=text],.sheet input[type=number],.sheet input[type=password]{display:block;width:100%;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line2);font-size:15px;outline:0}
+  .sheet input:focus{border-color:var(--lav)}
+  .sheet .ck{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#fff;font-weight:500}
+  .sheet .ck input{width:18px;height:18px;accent-color:#B9A8FF}
+  .drop{display:block;margin-top:4px;padding:26px 16px;border:1px dashed var(--line2);border-radius:14px;text-align:center;color:var(--tx2);font-size:14px;cursor:pointer}
+  .drop b{color:var(--lav)}
+  .drop input{display:none}
+  .prog{margin-top:14px;font-size:14px;font-weight:600;color:var(--lav);min-height:20px}
+  .prog.err{color:var(--red)}
+  .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:var(--lav);transition:width .2s}
+  .pv{margin-top:14px;width:100%;border-radius:8px;display:block}
+  .fb{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+  .fb .btn{padding:11px 22px}
+</style>
+</head>
+<body>
+<section class="login" id="login">
+  <h1>발표자료 관리</h1>
+  <p>관리자 비밀번호를 입력해 주세요.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호">
+  <button class="btn" id="go">들어가기</button>
+  <p class="lmsg" id="lmsg"></p>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="ah">
+    <div><h1>발표자료 관리</h1><p>스위치를 바꾸면 열람 페이지에 10초 안에 반영됩니다.</p></div>
+    <span class="sp"></span>
+    <a href="./" target="_blank">열람 페이지 보기 ↗</a>
+    <button class="sm" id="chpw">비밀번호 변경</button>
+    <button class="sm" id="out">나가기</button>
+  </div>
+  <div class="row hd"><span>발표</span><span>열람</span><span>내려받기</span><span></span></div>
+  <div id="rows"></div>
+  <button class="btn line add" id="addBtn">+ 연사 추가</button>
+</main>
+
+<!-- 자료 올리기 -->
+<div class="modal" id="mUp" hidden><div class="sheet">
+  <h3>자료 올리기</h3>
+  <p class="sub" id="upWho"></p>
+  <label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf"><span id="dropTx"><b>PDF 파일 선택</b> 또는 여기로 끌어다 놓기<br><small>PPT는 PowerPoint에서 '다른 이름으로 저장 → PDF'로 바꿔 주세요</small></span></label>
+  <label class="ck"><input type="checkbox" id="keepPdf"> 원본 PDF도 함께 올리기 (내려받기 허용 시 이 파일을 받습니다)</label>
+  <label class="ck"><input type="checkbox" id="wm" checked> 슬라이드 이미지에 워터마크 새기기</label>
+  <div class="prog" id="prog"></div>
+  <div class="bar"><i id="barI"></i></div>
+  <img class="pv" id="pv" alt="" hidden>
+  <div class="fb"><button class="btn line" id="upCancel">닫기</button><button class="btn" id="upGo" disabled>변환·올리기</button></div>
+</div></div>
+
+<!-- 연사 정보 -->
+<div class="modal" id="mEd" hidden><div class="sheet">
+  <h3 id="edH">연사 정보</h3>
+  <label>구분값(영문 소문자·숫자·하이픈, 추가 후 변경 불가)</label><input type="text" id="eId" maxlength="40">
+  <label>세션</label><input type="text" id="eSession" placeholder="예: 특별강연">
+  <label>발표 제목</label><input type="text" id="eTitle">
+  <label>이름</label><input type="text" id="eName">
+  <label>소속</label><input type="text" id="eOrg">
+  <label>표시 순서(작을수록 위)</label><input type="number" id="eSort" value="100">
+  <div class="prog err" id="edMsg"></div>
+  <div class="fb"><button class="btn line" id="edCancel">닫기</button><button class="btn" id="edGo">저장</button></div>
+</div></div>
+
+<!-- 비밀번호 -->
+<div class="modal" id="mPw" hidden><div class="sheet">
+  <h3>비밀번호 변경</h3>
+  <label>새 비밀번호(4자 이상)</label><input type="password" id="np1">
+  <label>한 번 더</label><input type="password" id="np2">
+  <div class="prog err" id="pwMsg"></div>
+  <div class="fb"><button class="btn line" id="pwCancel">닫기</button><button class="btn" id="pwGo">변경</button></div>
+</div></div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="slides.js"></script>
+<script type="module">
+import * as pdfjs from "./vendor/pdfjs/pdf.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "./vendor/pdfjs/pdf.worker.min.mjs";
+
+const S = window.Slides, $ = id => document.getElementById(id);
+let pw = sessionStorage.getItem("slides_pw") || "", docs = [], upDoc = null, pdfFile = null, busy = false;
+
+if (!S.LIVE) { const m = document.createElement("div"); m.className = "mock"; m.textContent = "미리보기 모드 · 비밀번호 1218"; document.body.appendChild(m); }
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2400); }
+const fail = e => toast(e.message || "처리하지 못했습니다");
+
+// ---------- 로그인 ----------
+async function enter() {
+  pw = $("pw").value || pw; $("lmsg").textContent = "";
+  try {
+    await S.adminCheck(pw);
+    sessionStorage.setItem("slides_pw", pw);
+    $("login").hidden = true; $("app").hidden = false;
+    await load();
+  } catch (e) { sessionStorage.removeItem("slides_pw"); $("lmsg").textContent = e.message || "들어갈 수 없습니다"; }
+}
+$("go").onclick = enter; $("pw").onkeydown = e => { if (e.key === "Enter") enter(); };
+$("out").onclick = () => { sessionStorage.removeItem("slides_pw"); location.reload(); };
+if (pw) enter();
+
+// ---------- 목록 ----------
+async function load() {
+  try { docs = await S.list(); } catch (e) { return; }
+  $("rows").innerHTML = docs.map(d => {
+    const has = d.ver && d.pages > 0;
+    return '<div class="row" data-id="' + esc(d.id) + '"><div><div class="t">' + esc(d.title || "(제목 없음)") + '</div><div class="w">' +
+      esc(d.session) + ' · ' + esc(d.name) + ' ' + esc(d.org) +
+      (has ? '<i>' + d.pages + '쪽' + (d.has_file ? ' · 원본 PDF 있음' : '') + '</i>' : '<i class="no">자료 없음</i>') + '</div></div>' +
+      '<div class="ss"><button class="sw' + (d.can_view ? ' on' : '') + '" data-k="v" aria-label="열람"' + (has ? '' : ' disabled') + '></button></div>' +
+      '<div class="ss"><button class="sw' + (d.can_download ? ' on' : '') + '" data-k="d" aria-label="내려받기"' + (d.has_file ? '' : ' disabled') + '></button></div>' +
+      '<div class="ac"><button class="up" data-a="up">' + (has ? '다시 올리기' : '자료 올리기') + '</button><button data-a="ed">수정</button>' +
+      (has ? '<button data-a="rm">자료 삭제</button>' : '') + '</div></div>';
+  }).join("");
+}
+setInterval(() => { if (!$("app").hidden && !busy) load(); }, 10000);
+
+$("rows").onclick = async e => {
+  const row = e.target.closest(".row"); if (!row) return;
+  const d = docs.find(x => x.id === row.dataset.id);
+  const sw = e.target.closest(".sw"), a = e.target.closest("[data-a]");
+  if (sw && !sw.disabled) {
+    const on = !sw.classList.contains("on"); sw.classList.toggle("on", on);
+    try {
+      await S.adminSet(pw, d.id, sw.dataset.k === "v" ? on : null, sw.dataset.k === "d" ? on : null);
+      toast(d.name + " " + (sw.dataset.k === "v" ? "열람" : "내려받기") + (on ? " 켬" : " 끔"));
+    } catch (x) { sw.classList.toggle("on", !on); fail(x); }
+    load();
+  } else if (a) {
+    if (a.dataset.a === "up") openUp(d);
+    else if (a.dataset.a === "ed") openEd(d);
+    else if (a.dataset.a === "rm") {
+      if (!confirm(d.name + " 자료를 삭제할까요? 열람 페이지에서도 바로 사라집니다.")) return;
+      try { await S.adminClear(pw, d.id); toast("자료를 삭제했습니다"); load(); } catch (x) { fail(x); }
+    }
+  }
+};
+
+// ---------- 연사 정보 ----------
+let edNew = false;
+function openEd(d) {
+  edNew = !d; $("edH").textContent = d ? "연사 정보 수정" : "연사 추가"; $("edMsg").textContent = "";
+  $("eId").value = d ? d.id : ""; $("eId").disabled = !!d;
+  $("eSession").value = d ? d.session : ""; $("eTitle").value = d ? d.title : "";
+  $("eName").value = d ? d.name : ""; $("eOrg").value = d ? d.org : ""; $("eSort").value = d ? d.sort : 100;
+  $("mEd").hidden = false;
+}
+$("addBtn").onclick = () => openEd(null);
+$("edCancel").onclick = () => $("mEd").hidden = true;
+$("edGo").onclick = async () => {
+  const o = { id: $("eId").value.trim(), session: $("eSession").value.trim(), title: $("eTitle").value.trim(), name: $("eName").value.trim(), org: $("eOrg").value.trim(), sort: parseInt($("eSort").value, 10) || 0 };
+  if (!/^[a-z0-9-]{2,40}$/.test(o.id)) { $("edMsg").textContent = "구분값은 영문 소문자·숫자·하이픈 2~40자"; return; }
+  if (edNew && docs.some(x => x.id === o.id)) { $("edMsg").textContent = "이미 있는 구분값입니다"; return; }
+  try { await S.adminUpsert(pw, o); $("mEd").hidden = true; toast("저장했습니다"); load(); } catch (x) { $("edMsg").textContent = x.message; }
+};
+
+// ---------- 비밀번호 ----------
+$("chpw").onclick = () => { $("np1").value = $("np2").value = ""; $("pwMsg").textContent = ""; $("mPw").hidden = false; };
+$("pwCancel").onclick = () => $("mPw").hidden = true;
+$("pwGo").onclick = async () => {
+  const a = $("np1").value, b = $("np2").value;
+  if (a.length < 4) { $("pwMsg").textContent = "4자 이상 입력해 주세요"; return; }
+  if (a !== b) { $("pwMsg").textContent = "두 번 입력한 값이 다릅니다"; return; }
+  try { await S.adminPw(pw, a); pw = a; sessionStorage.setItem("slides_pw", a); $("mPw").hidden = true; toast("비밀번호를 바꿨습니다"); } catch (x) { $("pwMsg").textContent = x.message; }
+};
+
+// ---------- 자료 올리기: PDF → 쪽별 이미지(워터마크) → 비공개 저장소 ----------
+function openUp(d) {
+  upDoc = d; pdfFile = null;
+  $("upWho").textContent = d.name + " · " + d.title;
+  $("dropTx").innerHTML = "<b>PDF 파일 선택</b> 또는 여기로 끌어다 놓기<br><small>PPT는 PowerPoint에서 '다른 이름으로 저장 → PDF'로 바꿔 주세요</small>";
+  $("prog").textContent = ""; $("prog").className = "prog"; $("barI").style.width = "0"; $("pv").hidden = true;
+  $("keepPdf").checked = !!d.has_file; $("upGo").disabled = true; $("file").value = "";
+  $("mUp").hidden = false;
+}
+$("upCancel").onclick = () => { if (!busy) $("mUp").hidden = true; };
+function pick(f) {
+  if (!f) return;
+  if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { toast("PDF 파일만 올릴 수 있습니다"); return; }
+  pdfFile = f; $("dropTx").innerHTML = "<b>" + esc(f.name) + "</b><br><small>" + (f.size / 1048576).toFixed(1) + "MB</small>"; $("upGo").disabled = false;
+}
+$("file").onchange = e => pick(e.target.files[0]);
+$("drop").ondragover = e => e.preventDefault();
+$("drop").ondrop = e => { e.preventDefault(); pick(e.dataTransfer.files[0]); };
+
+// 확정 시안과 같은 워터마크: 28도 대각선 반복, 두 줄
+function watermark(g, w, h) {
+  const k = w / 1920;
+  g.save();
+  g.translate(w / 2, h / 2); g.rotate(-28 * Math.PI / 180);
+  const D = Math.hypot(w, h) / 2 + 200 * k, sx = 820 * k, sy = 300 * k;
+  let r = 0;
+  for (let y = -D; y < D; y += sy, r++) {
+    const off = (r % 2) * sx / 2;
+    for (let x = -D - sx; x < D; x += sx) {
+      g.fillStyle = "rgba(40,40,80,.133)"; g.font = "500 " + Math.round(30 * k) + "px 'Pretendard Variable', sans-serif";
+      g.fillText("Agentic AI Connect 2026 · 열람 전용", x + off, y);
+      g.fillStyle = "rgba(40,40,80,.118)"; g.font = "500 " + Math.round(20 * k) + "px 'Pretendard Variable', sans-serif";
+      g.fillText("무단 촬영·배포 금지", x + off, y + 38 * k);
+    }
+  }
+  g.restore();
+}
+const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+
+$("upGo").onclick = async () => {
+  if (!pdfFile || busy) return;
+  busy = true; $("upGo").disabled = true; $("upCancel").disabled = true;
+  const P = $("prog"), bar = $("barI"); P.className = "prog";
+  try {
+    await document.fonts.load("500 30px 'Pretendard Variable'", "가나다 Agentic");
+    const data = new Uint8Array(await pdfFile.arrayBuffer());
+    const doc = await pdfjs.getDocument({ data: data.slice(), cMapUrl: "./vendor/pdfjs/cmaps/", cMapPacked: true, standardFontDataUrl: "./vendor/pdfjs/standard_fonts/" }).promise;
+    const n = doc.numPages; if (n > 299) throw new Error("299쪽까지 올릴 수 있습니다");
+    const blobs = [];
+    for (let i = 1; i <= n; i++) {
+      P.textContent = "이미지로 바꾸는 중 " + i + " / " + n; bar.style.width = (i / n * 50) + "%";
+      const pg = await doc.getPage(i), v0 = pg.getViewport({ scale: 1 });
+      const vp = pg.getViewport({ scale: 1920 / v0.width });
+      const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: g, viewport: vp }).promise;
+      if ($("wm").checked) watermark(g, c.width, c.height);
+      const b = await toBlob(c, "image/webp", 0.86);
+      if (!b || b.type !== "image/webp") throw new Error("이 브라우저는 변환을 지원하지 않습니다. Chrome 또는 Edge에서 올려 주세요");
+      blobs.push({ name: S.pageName(i), blob: b, type: "image/webp" });
+      if (i === 1) { $("pv").src = URL.createObjectURL(b); $("pv").hidden = false; }
+      pg.cleanup();
+    }
+    if ($("keepPdf").checked) blobs.push({ name: "file.pdf", blob: new Blob([data], { type: "application/pdf" }), type: "application/pdf" });
+    const fileName = $("keepPdf").checked ? (upDoc.org + "_" + upDoc.name + "_발표자료.pdf").replace(/[\\/:*?"<>|]/g, "") : "";
+    await S.adminUpload(pw, upDoc.id, blobs, fileName, (k, t) => { P.textContent = "올리는 중 " + k + " / " + t; bar.style.width = (50 + k / t * 50) + "%"; });
+    P.textContent = "완료: " + n + "쪽 올렸습니다. 열람 스위치를 켜면 공개됩니다."; bar.style.width = "100%";
+    load();
+  } catch (e) {
+    P.className = "prog err"; P.textContent = e.message || "실패했습니다";
+  } finally { busy = false; $("upCancel").disabled = false; $("upGo").disabled = !pdfFile; }
+};
+</script>
+</body>
+</html>
