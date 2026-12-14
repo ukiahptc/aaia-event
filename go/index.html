@@ -38,7 +38,12 @@
   .join{background:rgba(185,168,255,.07)}
   .join .go{border:1.5px solid var(--lav);color:var(--lav)}
   .half:active{background:rgba(185,168,255,.14)}
+  .slides{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 26px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line2);font-size:16px;font-weight:800}
+  .slides small{display:block;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--lav);margin-bottom:2px}
+  .slides .ar{color:var(--lav);font-size:20px}
+  .slides:active,.slides:hover{background:rgba(185,168,255,.1)}
   @media (min-width:820px){
+    .slides{padding:22px 8vw;font-size:20px}
     .top{padding:30px}.top img{height:15px}.top h1{font-size:34px}
     .split{grid-template-rows:none;grid-template-columns:1fr 1fr}
     .half{padding:60px 8vw}.half+.half{border-top:0;border-left:1px solid var(--line2)}
@@ -66,5 +71,6 @@
     <span class="go">신청하러 가기 →</span>
   </a>
 </main>
+<a class="slides" href="../slides/"><span><small>PRESENTATIONS</small>발표자료 열람하기</span><span class="ar">→</span></a>
 </body>
 </html>
