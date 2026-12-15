@@ -36,6 +36,7 @@
   <div class="vh">
     <div class="tt" id="vt"></div>
     <span class="pg" id="vp"></span>
+    <button class="qt" id="qt" hidden aria-pressed="true"><span class="on">질문 창 닫기</span><span class="off">질문하기</span></button>
     <button class="btn line" id="vd" hidden>내려받기</button>
     <button class="x" id="vx" aria-label="닫기">✕</button>
   </div>
@@ -213,17 +214,25 @@
   }
   function qOpen(d) {
     const m = speakerOf(d.id);
-    $("vw").classList.toggle("hasq", !!m); $("qd").hidden = !m;
+    $("vw").classList.toggle("hasq", !!m); $("qd").hidden = !m; $("qt").hidden = !m;
     if (!m) return;
+    qShow(qPref());
     qSes = m.s; qSp = m.p;
     $("qto").textContent = "To. " + qSp.name + " · " + qSp.org;
     $("ql").innerHTML = ""; $("qc").textContent = "0"; $("qm").textContent = "";
     qLoad(); clearInterval(qTimer); qTimer = setInterval(qLoad, 6000);
   }
-  function qClose() { clearInterval(qTimer); qTimer = null; qSp = null; $("vw").classList.remove("hasq"); $("qd").hidden = true; }
+  // 질문 창 켜기/끄기(자료를 크게 보고 싶을 때). 선택은 이 기기에 기억
+  const qPref = () => { try { return localStorage.getItem("slides_qpanel") !== "off"; } catch (e) { return true; } };
+  function qShow(on) {
+    $("vw").classList.toggle("qoff", !on); $("qt").setAttribute("aria-pressed", on);
+    try { localStorage.setItem("slides_qpanel", on ? "on" : "off"); } catch (e) {}
+  }
+  $("qt").onclick = () => { const on = $("vw").classList.contains("qoff"); qShow(on); if (on) qLoad(); };
+  function qClose() { clearInterval(qTimer); qTimer = null; qSp = null; $("vw").classList.remove("hasq"); $("qd").hidden = true; $("qt").hidden = true; }
   function closedNow() { const st = qState[qSes.id]; return !st || !st.open || (st.closed || []).includes(qSp.id); }
   async function qLoad() {
-    if (!qSp || document.hidden) return;
+    if (!qSp || document.hidden || $("vw").classList.contains("qoff")) return;
     const sp = qSp;
     try {
       const [st, rows] = await Promise.all([Q.sessionState(), Q.list(qSes.id)]);
