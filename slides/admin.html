@@ -33,6 +33,12 @@
   .row .w{font-size:13px;color:var(--tx2);margin-top:2px}
   .row .w i{font-style:normal;color:var(--lav);margin-left:8px}
   .row .w i.no{color:var(--tx3)}
+  .row .cs{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2);color:var(--tx3)}
+  .row .cs.view_dl{border-color:rgba(94,220,150,.55);color:#7fe3ab;background:rgba(94,220,150,.08)}
+  .row .cs.view{border-color:rgba(255,196,92,.55);color:#ffcf7a;background:rgba(255,196,92,.08)}
+  .row .cs.none{border-color:rgba(255,110,110,.5);color:#ff9b9b;background:rgba(255,110,110,.07)}
+  .row .cs.over{margin-left:6px;border-color:rgba(255,110,110,.6);color:#ff9b9b}
+  .sheet select{display:block;width:100%;padding:12px 14px;border-radius:10px;background:#14173a;border:1px solid var(--line2);color:#fff;font-size:15px;font-family:inherit}
   .row .ss{display:flex;justify-content:center}
   .row .ac{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
   .row .ac button{padding:7px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--tx2)}
@@ -111,6 +117,7 @@
   <label>이름</label><input type="text" id="eName">
   <label>소속</label><input type="text" id="eOrg">
   <label>자료가 없을 때 열람 페이지 표시 문구(비우면 '비공개')</label><input type="text" id="eNote" maxlength="40" placeholder="예: 추후 공개 예정">
+  <label>연사 동의 범위(관리자 화면에만 표시)</label><select id="eConsent"><option value="">미확인</option><option value="view_dl">열람+다운로드 동의</option><option value="view">열람만 동의</option><option value="none">비공개 요청</option></select>
   <label>표시 순서(작을수록 위)</label><input type="number" id="eSort" value="100">
   <div class="prog err" id="edMsg"></div>
   <div class="fb"><button class="btn line" id="edCancel">닫기</button><button class="btn" id="edGo">저장</button></div>
@@ -156,13 +163,20 @@ $("out").onclick = () => { sessionStorage.removeItem("slides_pw"); location.relo
 if (pw) enter();
 
 // ---------- 목록 ----------
+// 연사가 동의한 공개 범위(스위치 상태와 별개). 스위치가 동의 범위를 넘으면 경고.
+const CONSENT = { "": "동의 미확인", view_dl: "연사 동의: 열람+다운로드", view: "연사 동의: 열람만", none: "연사 요청: 비공개" };
+function consentTag(d) {
+  const c = d.consent || "";
+  const over = (c === "none" && (d.can_view || d.can_download)) || (c === "view" && d.can_download);
+  return '<span class="cs ' + (c || "unk") + '">' + CONSENT[c] + '</span>' + (over ? '<span class="cs over">⚠ 동의 범위를 넘음</span>' : '');
+}
 async function load() {
   try { docs = await S.list(); } catch (e) { return; }
   $("rows").innerHTML = docs.map(d => {
     const has = d.ver && d.pages > 0;
     return '<div class="row" data-id="' + esc(d.id) + '"><div><div class="t">' + esc(d.title || "(제목 없음)") + '</div><div class="w">' +
       esc(d.session) + ' · ' + esc(d.name) + ' ' + esc(d.org) +
-      (has ? '<i>' + d.pages + '쪽' + (d.has_file ? ' · 원본 PDF 있음' : '') + '</i>' : '<i class="no">자료 없음</i>') + (d.note ? '<i class="no">표시: ' + esc(d.note) + '</i>' : '') + '</div></div>' +
+      (has ? '<i>' + d.pages + '쪽' + (d.has_file ? ' · 원본 PDF 있음' : '') + '</i>' : '<i class="no">자료 없음</i>') + (d.note ? '<i class="no">표시: ' + esc(d.note) + '</i>' : '') + '</div>' + consentTag(d) + '</div>' +
       '<div class="ss"><button class="sw' + (d.can_view ? ' on' : '') + '" data-k="v" aria-label="열람"' + (has ? '' : ' disabled') + '></button></div>' +
       '<div class="ss"><button class="sw' + (d.can_download ? ' on' : '') + '" data-k="d" aria-label="내려받기"' + (d.has_file ? '' : ' disabled') + '></button></div>' +
       '<div class="ac"><button class="up" data-a="up">' + (has ? '다시 올리기' : '자료 올리기') + '</button><button data-a="ed">수정</button>' +
@@ -198,13 +212,13 @@ function openEd(d) {
   edNew = !d; $("edH").textContent = d ? "연사 정보 수정" : "연사 추가"; $("edMsg").textContent = "";
   $("eId").value = d ? d.id : ""; $("eId").disabled = !!d;
   $("eSession").value = d ? d.session : ""; $("eTitle").value = d ? d.title : "";
-  $("eName").value = d ? d.name : ""; $("eOrg").value = d ? d.org : ""; $("eNote").value = d ? (d.note || "") : ""; $("eSort").value = d ? d.sort : 100;
+  $("eName").value = d ? d.name : ""; $("eOrg").value = d ? d.org : ""; $("eNote").value = d ? (d.note || "") : ""; $("eConsent").value = d ? (d.consent || "") : ""; $("eSort").value = d ? d.sort : 100;
   $("mEd").hidden = false;
 }
 $("addBtn").onclick = () => openEd(null);
 $("edCancel").onclick = () => $("mEd").hidden = true;
 $("edGo").onclick = async () => {
-  const o = { id: $("eId").value.trim(), session: $("eSession").value.trim(), title: $("eTitle").value.trim(), name: $("eName").value.trim(), org: $("eOrg").value.trim(), note: $("eNote").value.trim(), sort: parseInt($("eSort").value, 10) || 0 };
+  const o = { id: $("eId").value.trim(), session: $("eSession").value.trim(), title: $("eTitle").value.trim(), name: $("eName").value.trim(), org: $("eOrg").value.trim(), note: $("eNote").value.trim(), consent: $("eConsent").value, sort: parseInt($("eSort").value, 10) || 0 };
   if (!/^[a-z0-9-]{2,40}$/.test(o.id)) { $("edMsg").textContent = "구분값은 영문 소문자·숫자·하이픈 2~40자"; return; }
   if (edNew && docs.some(x => x.id === o.id)) { $("edMsg").textContent = "이미 있는 구분값입니다"; return; }
   try { await S.adminUpsert(pw, o); $("mEd").hidden = true; toast("저장했습니다"); load(); } catch (x) { $("edMsg").textContent = x.message; }
