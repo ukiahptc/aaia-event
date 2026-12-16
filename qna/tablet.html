@@ -4,22 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0A0C22">
 <title>질문 보기 · 실시간 질의</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/favicon.png">
+<script>
+  // 홈 화면 앱(PWA): 연사·기관마다 아이콘·이름이 따로 보이도록 ?p= 값에 맞춰 붙임
+  (function(){var N={park:"박채근","lee-sh":"이상현","lee-mt":"이문태",yoo:"유시훈","lee-ch":"박창우",choi:"최민호",iitp:"IITP",nipa:"NIPA",nia:"NIA",tta:"TTA"};
+   var p=(new URLSearchParams(location.search).get("p")||"").toLowerCase(); if(!N[p]) return;
+   // manifest는 쓰지 않음: iOS는 manifest가 없으면 '지금 주소(키 포함)'를 홈 화면 앱 시작 주소로 저장함
+   document.write('<link rel="apple-touch-icon" href="app/'+p+'-180.png">'
+     +'<meta name="apple-mobile-web-app-title" content="'+N[p]+' 질문">');})();
+</script>
 <link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
 <style>
   /* 무대 태블릿 전용 읽기 화면: 주소의 ?p=연사id 한 명(기관)의 질문만, 전환·입력 UI 없음 */
   :root{--bg:#0A0C22;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);--tx2:rgba(255,255,255,.72);--tx3:rgba(255,255,255,.45);--lav:#B9A8FF;--new:#FFC861}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--bg)}
+  html,body{height:100%;background:var(--bg);overscroll-behavior:none;touch-action:manipulation}
+  html{position:fixed;inset:0}
   body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;color:#fff;word-break:keep-all;-webkit-font-smoothing:antialiased;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;display:flex;flex-direction:column}
   body:before{content:"";position:fixed;inset:0;background:url(../assets/bg-cover.jpg) center/cover;opacity:.35;z-index:-2}
   body:after{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(10,12,34,.7),rgba(10,12,34,.94) 30%);z-index:-1}
 
-  header{flex:none;display:flex;align-items:center;gap:2.2vw;padding:2.6vh 3.4vw 2.2vh;border-bottom:1px solid var(--line2)}
+  header{flex:none;display:flex;align-items:center;gap:2.2vw;border-bottom:1px solid var(--line2);
+    padding:calc(2.6vh + env(safe-area-inset-top)) calc(3.4vw + env(safe-area-inset-right)) 2.2vh calc(3.4vw + env(safe-area-inset-left))}
   header .ph{width:9vh;height:9vh;border-radius:50%;object-fit:cover;object-position:center 22%;border:2px solid var(--lav);flex:none}
   header .nm{min-width:0}
   header .nm i{display:block;font-style:normal;font-size:clamp(13px,1.6vw,22px);font-weight:700;letter-spacing:.08em;color:var(--lav)}
@@ -29,7 +42,8 @@
   header .cnt b{display:block;font-size:clamp(30px,4.4vw,60px);line-height:1;font-weight:800;color:var(--lav)}
   header .cnt span{display:block;margin-top:.6vh;font-size:clamp(12px,1.4vw,18px);font-weight:600;color:var(--tx3)}
 
-  main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 3.4vw 4vh}
+  main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:0 calc(3.4vw + env(safe-area-inset-right)) calc(4vh + env(safe-area-inset-bottom)) calc(3.4vw + env(safe-area-inset-left))}
   ol{list-style:none;counter-reset:q}
   li{display:flex;gap:2vw;padding:3vh 0;border-bottom:1px solid var(--line);counter-increment:q}
   li:before{content:counter(q);flex:none;width:1.5em;font-size:clamp(18px,2.4vw,32px);line-height:1.5;font-weight:800;color:var(--lav)}
@@ -44,8 +58,8 @@
   ol.ans li .b{font-size:clamp(18px,2.3vw,30px)}
   .empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(18px,2.4vw,32px);font-weight:600;color:var(--tx3);line-height:1.6}
   .empty b{display:block;color:#fff;font-size:clamp(24px,3.4vw,46px);margin-bottom:1vh}
-  .mock{position:fixed;right:12px;bottom:10px;padding:5px 12px;border-radius:999px;background:#2A2350;color:var(--lav);font-size:13px;font-weight:700}
-  .err{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#5A1E2A;color:#FFC2CC;font-size:14px;font-weight:700}
+  .mock{position:fixed;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px 12px;border-radius:999px;background:#2A2350;color:var(--lav);font-size:13px;font-weight:700}
+  .err{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#5A1E2A;color:#FFC2CC;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -56,13 +70,21 @@
 
 <script src="config.js"></script>
 <script src="qna.js?v=3"></script>
+<script src="app/gate.js?v=1"></script>
 <script>
-(() => {
+(async () => {
   const Q = QNA, $ = id => document.getElementById(id);
   if (!Q.LIVE) $("mock").hidden = false;
 
   // 주소의 ?p=연사id 로 한 명(기관)만 고정. 세션은 연사로 자동 결정. 다른 연사로 바꾸는 UI는 없음.
-  const pid = (new URLSearchParams(location.search).get("p") || "").toLowerCase();
+  const qs = new URLSearchParams(location.search);
+  const pid = (qs.get("p") || "").toLowerCase();
+  // 링크(키)를 아는 사람만: 키가 없거나 틀리면 아무것도 불러오지 않음
+  if (!(await AAC_TAB.ok(pid, qs.get("k")))) {
+    $("mock").hidden = true;
+    $("main").innerHTML = `<div class="empty"><b>접근할 수 없는 주소입니다</b>사무국에서 받은 링크로 열어 주세요</div>`;
+    return;
+  }
   const sess = Q.SESSIONS.find(s => s.speakers.some(x => x.id === pid));
   if (!sess) {
     $("main").innerHTML = `<div class="empty"><b>표시할 연사가 지정되지 않았습니다</b>주소 끝에 ?p=기관 을 붙여 주세요 (예: tablet.html?p=iitp)</div>`;
@@ -99,6 +121,10 @@
     }
     first = false;
   }
+
+  // 핀치 확대·길게 누르기 메뉴 막기(홈 화면 앱에서 화면이 흐트러지지 않게)
+  ["gesturestart","gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  document.addEventListener("contextmenu", e => e.preventDefault());
 
   // 화면 꺼짐 방지(지원 브라우저만)
   let lock = null;

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>태블릿 질문 앱 설치 · 실시간 질의</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/font/pretendardvariable-dynamic-subset.css">
+<style>
+  /* 운영자용: 아이패드 사파리에서 열고 → 해당 연사 눌러 이동 → 공유 → 홈 화면에 추가 */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0A0C22;color:#fff;font-family:"Pretendard Variable",Pretendard,sans-serif;word-break:keep-all;
+    padding:calc(32px + env(safe-area-inset-top)) 28px 40px}
+  h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  p.d{margin-top:10px;color:rgba(255,255,255,.7);font-size:16px;line-height:1.6}
+  p.d b{color:#B9A8FF}
+  h2{margin:30px 0 12px;font-size:15px;font-weight:700;color:#B9A8FF;letter-spacing:.06em}
+  .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  a{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#fff;text-decoration:none}
+  a:active{background:rgba(185,168,255,.15)}
+  a img{width:52px;height:52px;border-radius:12px;flex:none}
+  a b{display:block;font-size:18px;font-weight:800}
+  a span{display:block;font-size:13px;color:rgba(255,255,255,.55);margin-top:2px}
+</style>
+</head>
+<body>
+<h1>태블릿 질문 앱 설치</h1>
+<p class="d" id="d">아이패드 <b>Safari</b>에서 이 페이지를 연 뒤, 해당 연사(기관)를 누르고 <b>공유 버튼 → 홈 화면에 추가</b>를 하면 주소창 없는 전용 앱으로 열립니다.</p>
+<div id="list"></div>
+<script src="gate.js?v=1"></script>
+<script>
+(async () => {
+  // 주소 # 뒤의 관리자 키로 연사별 링크를 계산. 키가 틀리면 목록을 보여 주지 않음.
+  const G = [["특별강연", [["park","박채근","피클"],["lee-sh","이상현","전 오픈AI"],["lee-mt","이문태","LG AI연구원"]]],
+             ["사업 성과", [["yoo","유시훈","카카오"],["lee-ch","박창우","솔트웨어"],["choi","최민호","심심이"]]],
+             ["2027 Preview", [["iitp","IITP","정보통신기획평가원"],["nipa","NIPA","정보통신산업진흥원"],["nia","NIA","한국지능정보사회진흥원"],["tta","TTA","한국정보통신기술협회"]]]];
+  addEventListener("hashchange", () => location.reload());
+  const m = decodeURIComponent(location.hash.slice(1)), el = document.getElementById("list");
+  const k0 = await AAC_TAB.key(m, "park");
+  if (!m || !(await AAC_TAB.ok("park", k0))) { document.body.innerHTML = '<h1>접근할 수 없는 주소입니다</h1>'; return; }
+  let html = "";
+  for (const [t, arr] of G) {
+    html += `<h2>${t}</h2><div class="g">`;
+    for (const [id, n, o] of arr) html += `<a href="../tablet.html?p=${id}&k=${await AAC_TAB.key(m, id)}"><img src="${id}-180.png" alt=""><div><b>${n}</b><span>${o}</span></div></a>`;
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+})();
+</script>
+</body>
+</html>
