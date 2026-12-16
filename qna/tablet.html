@@ -12,11 +12,11 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/favicon.png">
 <script>
-  // 홈 화면 앱(PWA): 연사·기관마다 아이콘·이름·시작 주소가 따로 고정되도록 ?p= 값에 맞는 manifest를 붙임
+  // 홈 화면 앱(PWA): 연사·기관마다 아이콘·이름이 따로 보이도록 ?p= 값에 맞춰 붙임
   (function(){var N={park:"박채근","lee-sh":"이상현","lee-mt":"이문태",yoo:"유시훈","lee-ch":"박창우",choi:"최민호",iitp:"IITP",nipa:"NIPA",nia:"NIA",tta:"TTA"};
    var p=(new URLSearchParams(location.search).get("p")||"").toLowerCase(); if(!N[p]) return;
-   document.write('<link rel="manifest" href="app/'+p+'.webmanifest">'
-     +'<link rel="apple-touch-icon" href="app/'+p+'-180.png">'
+   // manifest는 쓰지 않음: iOS는 manifest가 없으면 '지금 주소(키 포함)'를 홈 화면 앱 시작 주소로 저장함
+   document.write('<link rel="apple-touch-icon" href="app/'+p+'-180.png">'
      +'<meta name="apple-mobile-web-app-title" content="'+N[p]+' 질문">');})();
 </script>
 <link rel="stylesheet" href="../assets/font/pretendardvariable-dynamic-subset.css">
@@ -70,13 +70,21 @@
 
 <script src="config.js"></script>
 <script src="qna.js?v=3"></script>
+<script src="app/gate.js?v=1"></script>
 <script>
-(() => {
+(async () => {
   const Q = QNA, $ = id => document.getElementById(id);
   if (!Q.LIVE) $("mock").hidden = false;
 
   // 주소의 ?p=연사id 로 한 명(기관)만 고정. 세션은 연사로 자동 결정. 다른 연사로 바꾸는 UI는 없음.
-  const pid = (new URLSearchParams(location.search).get("p") || "").toLowerCase();
+  const qs = new URLSearchParams(location.search);
+  const pid = (qs.get("p") || "").toLowerCase();
+  // 링크(키)를 아는 사람만: 키가 없거나 틀리면 아무것도 불러오지 않음
+  if (!(await AAC_TAB.ok(pid, qs.get("k")))) {
+    $("mock").hidden = true;
+    $("main").innerHTML = `<div class="empty"><b>접근할 수 없는 주소입니다</b>사무국에서 받은 링크로 열어 주세요</div>`;
+    return;
+  }
   const sess = Q.SESSIONS.find(s => s.speakers.some(x => x.id === pid));
   if (!sess) {
     $("main").innerHTML = `<div class="empty"><b>표시할 연사가 지정되지 않았습니다</b>주소 끝에 ?p=기관 을 붙여 주세요 (예: tablet.html?p=iitp)</div>`;
