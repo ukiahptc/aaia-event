@@ -1,0 +1,25 @@
+{
+ "id": "/qna/tablet.html?p=lee-mt",
+ "name": "이문태 질문 · Agentic AI Connect 2026",
+ "short_name": "이문태 질문",
+ "start_url": "../tablet.html?p=lee-mt",
+ "scope": "../",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0A0C22",
+ "theme_color": "#0A0C22",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "lee-mt-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "lee-mt-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

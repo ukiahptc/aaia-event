@@ -1,0 +1,25 @@
+{
+ "id": "/qna/tablet.html?p=lee-ch",
+ "name": "박창우 질문 · Agentic AI Connect 2026",
+ "short_name": "박창우 질문",
+ "start_url": "../tablet.html?p=lee-ch",
+ "scope": "../",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0A0C22",
+ "theme_color": "#0A0C22",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "lee-ch-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "lee-ch-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
