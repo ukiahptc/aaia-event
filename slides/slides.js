@@ -37,7 +37,7 @@
   function mload() {
     try { const d = JSON.parse(localStorage.getItem(MK)); if (d) return d; } catch (e) {}
     const d = { docs: [
-      { id: "report", sort: 10, session: "활동 보고", name: "NIA", org: "한국지능정보사회진흥원", title: "2026 얼라이언스 활동 보고", note: "추후 공개 예정", consent: "", pages: 0, ver: "", has_file: false, file_name: "", can_view: false, can_download: false },
+      { id: "report", sort: 10, session: "활동 보고", name: "김은주 본부장", org: "NIA", title: "2026 얼라이언스 활동 보고", note: "추후 공개 예정", consent: "", pages: 0, ver: "", has_file: false, file_name: "", can_view: false, can_download: false },
       { id: "park", sort: 20, session: "특별강연", name: "박채근", org: "피클", title: "한국형 에이전틱 AI의 골든타임", pages: 0, ver: "", has_file: false, file_name: "", can_view: false, can_download: false },
       { id: "yoo", sort: 50, session: "2026 사업 성과", name: "유시훈", org: "카카오", title: "AI 에이전트 마켓플레이스로 생태계를 잇다", pages: 5, ver: "m", has_file: true, file_name: "카카오_발표자료.pdf", can_view: true, can_download: true },
       { id: "lee-ch", sort: 60, session: "2026 사업 성과", name: "박창우", org: "솔트웨어", title: "제조 현장의 일하는 방식을 바꾸는 AI 에이전트 플랫폼", pages: 8, ver: "m", has_file: false, file_name: "", can_view: false, can_download: false }
