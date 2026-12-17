@@ -13,7 +13,7 @@
 <link rel="icon" href="../assets/favicon.png">
 <script>
   // 홈 화면 앱(PWA): 연사·기관마다 아이콘·이름이 따로 보이도록 ?p= 값에 맞춰 붙임
-  (function(){var N={park:"박채근","lee-sh":"이상현","lee-mt":"이문태",yoo:"유시훈","lee-ch":"박창우",choi:"최민호",iitp:"IITP",nipa:"NIPA",nia:"NIA",tta:"TTA"};
+  (function(){var N={park:"박채근","lee-sh":"이상현","lee-mt":"이문태",yoo:"유시훈","lee-ch":"박창우",choi:"최민호",iitp:"IITP",nipa:"NIPA",nia:"NIA",tta:"TTA",podium:"포디움"};
    var p=(new URLSearchParams(location.search).get("p")||"").toLowerCase(); if(!N[p]) return;
    // manifest는 쓰지 않음: iOS는 manifest가 없으면 '지금 주소(키 포함)'를 홈 화면 앱 시작 주소로 저장함
    document.write('<link rel="apple-touch-icon" href="app/'+p+'-180.png">'
@@ -70,7 +70,7 @@
 
 <script src="config.js"></script>
 <script src="qna.js?v=3"></script>
-<script src="app/gate.js?v=1"></script>
+<script src="app/gate.js?v=2"></script>
 <script>
 (async () => {
   const Q = QNA, $ = id => document.getElementById(id);
@@ -85,28 +85,39 @@
     $("main").innerHTML = `<div class="empty"><b>접근할 수 없는 주소입니다</b>사무국에서 받은 링크로 열어 주세요</div>`;
     return;
   }
-  const sess = Q.SESSIONS.find(s => s.speakers.some(x => x.id === pid));
-  if (!sess) {
-    $("main").innerHTML = `<div class="empty"><b>표시할 연사가 지정되지 않았습니다</b>주소 끝에 ?p=기관 을 붙여 주세요 (예: tablet.html?p=iitp)</div>`;
-    return;
-  }
-  const sp = sess.speakers.find(x => x.id === pid);
+  // p=podium: 포디움 공용 태블릿. 사회자 화면(admin.html)에서 고른 세션·연사를 따라 자동 전환(3초 내외)
+  const PODIUM = pid === "podium";
   const PHOTO = { park: 1, "lee-sh": 1, "lee-mt": 1, yoo: 1, "lee-ch": 1, choi: 1 };
-  document.title = sp.name + " 질문 · 실시간 질의";
+  let cp = "", sess = null, sp = null;
+  const pick = id => { cp = id; sess = Q.SESSIONS.find(s => s.speakers.some(x => x.id === id)) || null; sp = sess ? sess.speakers.find(x => x.id === id) : null; };
+  if (!PODIUM) {
+    pick(pid);
+    if (!sess) { $("main").innerHTML = `<div class="empty"><b>표시할 연사가 지정되지 않았습니다</b>사무국에서 받은 링크로 열어 주세요</div>`; return; }
+  }
+  if (PODIUM) document.title = "포디움 질문 · 실시간 질의";
 
-  const pic = PHOTO[pid] ? `<img class="ph" src="../assets/speakers/${pid}.jpg?v=5" alt="">`
- : "";
-  const hdr = cnt => `${pic}<div class="nm"><i>${Q.esc(sess.short || sess.title)}</i><b>${Q.esc(sp.name)}<small>${Q.esc(sp.org)}</small></b></div>`
+  const hdr = cnt => `${PHOTO[cp] ? `<img class="ph" src="../assets/speakers/${cp}.jpg?v=5" alt="">` : ""}<div class="nm"><i>${Q.esc(sess.short || sess.title)}</i><b>${Q.esc(sp.name)}<small>${Q.esc(sp.org)}</small></b></div>`
             + `<div class="cnt"><b>${cnt}</b><span>답변 대기 질문</span></div>`;
 
-  const seen = new Map(); let first = true, key = "";   // 질문 id → 처음 본 시각(30초간 NEW 표시)
+  let seen = new Map(), first = true, key = "";   // 질문 id → 처음 본 시각(30초간 NEW 표시)
 
   async function load() {
     let rows;
-    try { rows = await Q.list(sess.id); $("err").hidden = true; }
+    try {
+      if (PODIUM) {   // 사회자가 고른 연사로 바뀌면 화면을 새로 시작
+        const st = await Q.sessionState(), cur = st.current, who = (cur && st[cur] && st[cur].speaker) || "";
+        if (who !== cp) { pick(who); seen = new Map(); first = true; key = ""; $("main").scrollTop = 0; document.title = (sp ? sp.name + " 질문" : "포디움 질문") + " · 실시간 질의"; }
+        if (!sess) {
+          const w = `<div class="empty"><b>다음 연사를 기다리는 중입니다</b>연사가 지정되면 질문이 자동으로 표시됩니다</div>`;
+          if (key !== w) { $("hd").innerHTML = ""; $("main").innerHTML = w; key = w; }
+          $("err").hidden = true; return;
+        }
+      }
+      rows = await Q.list(sess.id); $("err").hidden = true;
+    }
     catch (e) { $("err").hidden = false; return; }   // 일시 오류 시 기존 화면 유지
     const now = Date.now();
-    rows = rows.filter(r => r.speaker === pid).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    rows = rows.filter(r => r.speaker === cp).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     rows.forEach(r => { if (!seen.has(r.id)) seen.set(r.id, first ? 0 : now); });
     const wait = rows.filter(r => r.status === "visible"), done = rows.filter(r => r.status === "answered");
     const item = r => `<li class="${seen.get(r.id) > now - 30000 ? "new" : ""}"><div><p class="b">${Q.esc(r.body)}</p><p class="m">${Q.esc(r.author || "익명")} · ${Q.ago(r.created_at)}</p></div></li>`;
