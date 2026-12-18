@@ -13,7 +13,7 @@
 <link rel="icon" href="../assets/favicon.png">
 <script>
   // 홈 화면 앱(PWA): 연사·기관마다 아이콘·이름이 따로 보이도록 ?p= 값에 맞춰 붙임
-  (function(){var N={park:"박채근","lee-sh":"이상현","lee-mt":"이문태",yoo:"유시훈","lee-ch":"박창우",choi:"최민호",iitp:"IITP",nipa:"NIPA",nia:"NIA",tta:"TTA",podium:"포디움"};
+  (function(){var N={park:"박채근","lee-sh":"이상현","lee-mt":"이문태",yoo:"유시훈","lee-ch":"박창우",choi:"최민호",iitp:"IITP",nipa:"NIPA",nia:"NIA",tta:"TTA",podium:"포디움","podium-all":"전체"};
    var p=(new URLSearchParams(location.search).get("p")||"").toLowerCase(); if(!N[p]) return;
    // manifest는 쓰지 않음: iOS는 manifest가 없으면 '지금 주소(키 포함)'를 홈 화면 앱 시작 주소로 저장함
    document.write('<link rel="apple-touch-icon" href="app/'+p+'-180.png">'
@@ -49,6 +49,7 @@
   li:before{content:counter(q);flex:none;width:1.5em;font-size:clamp(18px,2.4vw,32px);line-height:1.5;font-weight:800;color:var(--lav)}
   li .b{font-size:clamp(22px,3.1vw,42px);line-height:1.45;font-weight:650;letter-spacing:-.015em}
   li .m{margin-top:1vh;font-size:clamp(13px,1.6vw,22px);font-weight:600;color:var(--tx3)}
+  li .to{display:inline-block;margin-bottom:1vh;padding:.15em .7em;border-radius:8px;background:var(--lav);color:var(--bg);font-size:clamp(16px,2.1vw,28px);font-weight:800;letter-spacing:.02em}
   li.new .m:after{content:"NEW";margin-left:.8em;padding:.1em .55em;border-radius:6px;background:var(--new);color:var(--bg);font-size:.8em;font-weight:800}
   li.new{animation:in .6s ease-out}
   @keyframes in{from{opacity:0;transform:translateY(12px)}}
@@ -70,7 +71,7 @@
 
 <script src="config.js"></script>
 <script src="qna.js?v=3"></script>
-<script src="app/gate.js?v=2"></script>
+<script src="app/gate.js?v=3"></script>
 <script>
 (async () => {
   const Q = QNA, $ = id => document.getElementById(id);
@@ -86,7 +87,8 @@
     return;
   }
   // p=podium: 포디움 공용 태블릿. 사회자 화면(admin.html)에서 고른 세션·연사를 따라 자동 전환(3초 내외)
-  const PODIUM = pid === "podium";
+  const PODIUM = pid === "podium" || pid === "podium-all";
+  const ALL = pid === "podium-all";   // 사회자 화면의 현재 세션 질문 전체(연사 구분 없이)
   const PHOTO = { park: 1, "lee-sh": 1, "lee-mt": 1, yoo: 1, "lee-ch": 1, choi: 1 };
   let cp = "", sess = null, sp = null;
   const pick = id => { cp = id; sess = Q.SESSIONS.find(s => s.speakers.some(x => x.id === id)) || null; sp = sess ? sess.speakers.find(x => x.id === id) : null; };
@@ -96,7 +98,7 @@
   }
   if (PODIUM) document.title = "포디움 질문 · 실시간 질의";
 
-  const hdr = cnt => `${PHOTO[cp] ? `<img class="ph" src="../assets/speakers/${cp}.jpg?v=5" alt="">` : ""}<div class="nm"><i>${Q.esc(sess.short || sess.title)}</i><b>${Q.esc(sp.name)}<small>${Q.esc(sp.org)}</small></b></div>`
+  const hdr = cnt => ALL ? `<div class="nm"><i>${Q.esc(sess.short || sess.title)}</i><b>전체 질문</b></div><div class="cnt"><b>${cnt}</b><span>답변 대기 질문</span></div>` : `${PHOTO[cp] ? `<img class="ph" src="../assets/speakers/${cp}.jpg?v=5" alt="">` : ""}<div class="nm"><i>${Q.esc(sess.short || sess.title)}</i><b>${Q.esc(sp.name)}<small>${Q.esc(sp.org)}</small></b></div>`
             + `<div class="cnt"><b>${cnt}</b><span>답변 대기 질문</span></div>`;
 
   let seen = new Map(), first = true, key = "";   // 질문 id → 처음 본 시각(30초간 NEW 표시)
@@ -105,8 +107,8 @@
     let rows;
     try {
       if (PODIUM) {   // 사회자가 고른 연사로 바뀌면 화면을 새로 시작
-        const st = await Q.sessionState(), cur = st.current, who = (cur && st[cur] && st[cur].speaker) || "";
-        if (who !== cp) { pick(who); seen = new Map(); first = true; key = ""; $("main").scrollTop = 0; document.title = (sp ? sp.name + " 질문" : "포디움 질문") + " · 실시간 질의"; }
+        const st = await Q.sessionState(), cur = st.current, who = ALL ? (cur || "") : (cur && st[cur] && st[cur].speaker) || "";
+        if (who !== cp) { if (ALL) { cp = who; sess = Q.SESSIONS.find(x => x.id === who) || null; sp = null; } else pick(who); seen = new Map(); first = true; key = ""; $("main").scrollTop = 0; document.title = (sp ? sp.name + " 질문" : ALL ? "전체 질문" : "포디움 질문") + " · 실시간 질의"; }
         if (!sess) {
           const w = `<div class="empty"><b>다음 연사를 기다리는 중입니다</b>연사가 지정되면 질문이 자동으로 표시됩니다</div>`;
           if (key !== w) { $("hd").innerHTML = ""; $("main").innerHTML = w; key = w; }
@@ -117,10 +119,10 @@
     }
     catch (e) { $("err").hidden = false; return; }   // 일시 오류 시 기존 화면 유지
     const now = Date.now();
-    rows = rows.filter(r => r.speaker === cp).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    rows = rows.filter(r => ALL || r.speaker === cp).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     rows.forEach(r => { if (!seen.has(r.id)) seen.set(r.id, first ? 0 : now); });
     const wait = rows.filter(r => r.status === "visible"), done = rows.filter(r => r.status === "answered");
-    const item = r => `<li class="${seen.get(r.id) > now - 30000 ? "new" : ""}"><div><p class="b">${Q.esc(r.body)}</p><p class="m">${Q.esc(r.author || "익명")} · ${Q.ago(r.created_at)}</p></div></li>`;
+    const item = r => `<li class="${seen.get(r.id) > now - 30000 ? "new" : ""}"><div>${ALL ? `<p class="to">To. ${Q.esc(((sess.speakers.find(x => x.id === r.speaker)) || {}).name || "전체")}</p>` : ""}<p class="b">${Q.esc(r.body)}</p><p class="m">${Q.esc(r.author || "익명")} · ${Q.ago(r.created_at)}</p></div></li>`;
     let html = wait.length
       ? `<ol>${wait.map(item).join("")}</ol>`
       : `<div class="empty"><b>아직 질문이 없습니다</b>질문이 들어오면 이 화면에 자동으로 표시됩니다</div>`;
