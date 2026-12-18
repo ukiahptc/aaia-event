@@ -86,7 +86,11 @@
   const canDl = d => d.can_download && d.ver && d.has_file;
 
   // ---------- 목록 ----------
+  // 행사 시작 전(12/18 11:00 KST)에는 자료실 전체를 닫아 둠
+  const OPEN_AT = Date.parse("2026-12-18T11:00:00+09:00");
+  const isClosed = () => Date.now() < OPEN_AT;
   function render() {
+    if (isClosed()) { $("list").innerHTML = '<div class="closed"><b>행사 시작 전까지 비공개입니다</b><span>발표자료는 12월 18일(금) 11:00에 공개됩니다.</span></div>'; return; }
     if (!docs.length) { $("list").innerHTML = '<p class="empty">등록된 발표자료가 없습니다.</p>'; return; }
     const groups = [];
     docs.forEach(d => { let g = groups.find(x => x.s === d.session); if (!g) groups.push(g = { s: d.session, a: [] }); g.a.push(d); });
@@ -103,6 +107,7 @@
   };
 
   async function load() {
+    if (isClosed()) { if (cur) close(); render(); return; }
     try { docs = await S.list(); } catch (e) { if (!docs.length) $("list").innerHTML = '<p class="empty">목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; return; }
     render();
     if (cur) {
@@ -116,7 +121,7 @@
 
   // ---------- 뷰어 ----------
   function open(id) {
-    const d = docs.find(x => x.id === id); if (!d || !ready(d)) return;
+    const d = docs.find(x => x.id === id); if (isClosed() || !d || !ready(d)) return;
     cur = d; page = 1;
     $("vt").innerHTML = esc(d.title) + "<small>" + esc(d.name) + " · " + esc(d.org) + "</small>";
     $("vd").hidden = !canDl(d);
