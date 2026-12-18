@@ -10,6 +10,7 @@ window.AAC_TAB = (() => {
   "iitp": "4b1fcd875aeea45ed9072befad2e4a8f2d53c77b0eeb524c0080dd42fa605f12",
   "nipa": "70f46a6e71d75c0d861cd1b6c2ae0ce05e1eaeac58a3a3ab27afe0c024b33737",
   "nia": "1418c9113ee6f1260212f031aec412e336912c78b4233469988836f2c6c730f6",
+  "podium-all": "4851fc9e44cc2cb0bbd2f556d23cb39fce28b2980431bdee2f5b7153ada8b120",
   "podium": "ab6ad3676b091d8b2799a724208f6910f9b2aea62a5707d5efab31ce89474085",
   "tta": "f6d7d805555bcaad8b4fbbeab3c6610eeb7fc8e7d88035b0aca1fc7376040279"
 };
