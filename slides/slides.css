@@ -140,3 +140,7 @@ main{padding-bottom:80px}
   .stage .nav{display:none}
   .vh{padding:0 10px 0 14px}
 }
+
+.closed{padding:64px 20px;text-align:center;border:1px solid rgba(185,168,255,.35);border-radius:16px;background:rgba(185,168,255,.06);margin:8px 0 24px}
+.closed b{display:block;font-size:22px;font-weight:700;color:#fff}
+.closed span{display:block;margin-top:10px;font-size:16px;color:var(--lav,#B9A8FF)}
